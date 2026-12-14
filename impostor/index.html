@@ -61,16 +61,21 @@
                 </table>
             </form>
             <form id="menu_words" class="menu" style="display:none">
-                <div class="form-floating">
-                    <input name="newWord" class="form-control mb-3" placeholder="anything"  />
-                    <label for="newWord">Nova palavra</label>
-                </div>
-                <div class="form-text">Palavras adicionadas: <span id="wordCounter">0</span></div>
-                <input type="submit" class="btn btn-secondary" value="Adicionar palavra">
-                <fieldset class="mt-4">
-                    <legend class="fs-6">Usar também a base de palavras:</legend>
+                <fieldset class="mb-3">
+                    <legend class="fs-6">Palavras do sorteio:</legend>
                     <div id="categoryList"></div>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="useCustomWords">
+                        <label class="form-check-label" for="useCustomWords">Palavras personalizadas (<span id="wordCounter">0</span>)</label>
+                    </div>
                 </fieldset>
+                <div id="customWords">
+                    <div class="form-floating">
+                        <input name="newWord" class="form-control mb-3" placeholder="anything"  />
+                        <label for="newWord">Nova palavra</label>
+                    </div>
+                    <input type="submit" class="btn btn-secondary" value="Adicionar palavra">
+                </div>
             </form>
             <div id="menu_match" class="menu" style="display:none">
                 <input type="button" class="btn btn-primary" onclick="startMatch()" value="Sortear">
@@ -98,7 +103,9 @@
         <script>
             let words = [];
             let players = [];
-            let categories = [];
+            // guarda o que foi desmarcado: assim o padrão é tudo marcado
+            let uncheckedCategories = [];
+            let useCustomWords = true;
             let usedWords = [];
 
             function start() {
@@ -106,6 +113,12 @@
                 $('#menu_words').on("submit", addWord);
                 load();
                 renderCategoryList();
+                $('#useCustomWords').on('change', function () {
+                    useCustomWords = this.checked;
+                    syncCustomWords();
+                    save();
+                });
+                syncCustomWords();
             }
 
             function showMenu(dom) {
@@ -158,11 +171,11 @@
                 Object.entries(WORD_BASE).forEach(([category, list], i) => {
                     let checkbox = $('<input type="checkbox" class="form-check-input">')
                         .attr('id', `category_${i}`)
-                        .prop('checked', categories.includes(category))
+                        .prop('checked', !uncheckedCategories.includes(category))
                         .on('change', function () {
-                            categories = categories.filter(c => c !== category);
-                            if (this.checked) {
-                                categories.push(category);
+                            uncheckedCategories = uncheckedCategories.filter(c => c !== category);
+                            if (!this.checked) {
+                                uncheckedCategories.push(category);
                             }
                             save();
                         });
@@ -173,9 +186,19 @@
                 });
             }
 
+            function syncCustomWords() {
+                $('#useCustomWords').prop('checked', useCustomWords);
+                $('#customWords').toggle(useCustomWords);
+            }
+
+            function customWords() {
+                return useCustomWords ? words : [];
+            }
+
             // Palavra das categorias marcadas, sem repetir até esgotar o conjunto
             function baseWords() {
-                let selected = [...new Set(categories.flatMap(c => WORD_BASE[c] || []))];
+                let categories = Object.keys(WORD_BASE).filter(c => !uncheckedCategories.includes(c));
+                let selected = [...new Set(categories.flatMap(c => WORD_BASE[c]))];
                 let unused = selected.filter(w => !usedWords.includes(w));
                 if (unused.length == 0) {
                     usedWords = usedWords.filter(w => !selected.includes(w));
@@ -185,9 +208,10 @@
             }
 
             function drawWord() {
-                let base = baseWords().filter(w => !words.includes(w));
-                let word = draw([...words, ...base]);
-                let index = words.indexOf(word);
+                let custom = customWords();
+                let base = baseWords().filter(w => !custom.includes(w));
+                let word = draw([...custom, ...base]);
+                let index = custom.indexOf(word);
                 if (index >= 0) {
                     words.splice(index, 1);
                 }
@@ -220,7 +244,8 @@
                 localStorage.setItem("words", JSON.stringify(words));
                 localStorage.setItem("impostorCount", $('[name="impostorCount"]').val());
                 localStorage.setItem("players", JSON.stringify(players));
-                localStorage.setItem("categories", JSON.stringify(categories));
+                localStorage.setItem("uncheckedCategories", JSON.stringify(uncheckedCategories));
+                localStorage.setItem("useCustomWords", JSON.stringify(useCustomWords));
                 localStorage.setItem("usedWords", JSON.stringify(usedWords));
             }
 
@@ -234,7 +259,8 @@
                 if (impostorCount) {
                     $('[name="impostorCount"]').val(impostorCount);
                 }
-                categories = JSON.parse(localStorage.getItem("categories")) || [];
+                uncheckedCategories = JSON.parse(localStorage.getItem("uncheckedCategories")) || [];
+                useCustomWords = JSON.parse(localStorage.getItem("useCustomWords")) ?? true;
                 usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
                 let savedPlayers = localStorage.getItem("players");
                 if (savedPlayers) {
@@ -257,7 +283,7 @@
                     showModal("Deve haver menos impostores que jogadores");
                     return;
                 }
-                if (words.length == 0 && baseWords().length == 0) {
+                if (customWords().length == 0 && baseWords().length == 0) {
                     showModal("Antes adicione alguma palavra ou marque uma categoria");
                     return;
                 }
