@@ -67,6 +67,10 @@
                 </div>
                 <div class="form-text">Palavras adicionadas: <span id="wordCounter">0</span></div>
                 <input type="submit" class="btn btn-secondary" value="Adicionar palavra">
+                <fieldset class="mt-4">
+                    <legend class="fs-6">Usar também a base de palavras:</legend>
+                    <div id="categoryList"></div>
+                </fieldset>
             </form>
             <div id="menu_match" class="menu" style="display:none">
                 <input type="button" class="btn btn-primary" onclick="startMatch()" value="Sortear">
@@ -90,14 +94,18 @@
 
         <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js" integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8=" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+        <script src="../common/words-pt.js"></script>
         <script>
             let words = [];
             let players = [];
+            let categories = [];
+            let usedWords = [];
 
             function start() {
                 $('#menu_players').on("submit", addPlayer);
                 $('#menu_words').on("submit", addWord);
                 load();
+                renderCategoryList();
             }
 
             function showMenu(dom) {
@@ -146,6 +154,47 @@
                 save();
             }
 
+            function renderCategoryList() {
+                Object.entries(WORD_BASE).forEach(([category, list], i) => {
+                    let checkbox = $('<input type="checkbox" class="form-check-input">')
+                        .attr('id', `category_${i}`)
+                        .prop('checked', categories.includes(category))
+                        .on('change', function () {
+                            categories = categories.filter(c => c !== category);
+                            if (this.checked) {
+                                categories.push(category);
+                            }
+                            save();
+                        });
+                    let label = $('<label class="form-check-label">')
+                        .attr('for', `category_${i}`)
+                        .text(`${category} (${list.length})`);
+                    $('<div class="form-check">').append(checkbox, label).appendTo('#categoryList');
+                });
+            }
+
+            // Palavra das categorias marcadas, sem repetir até esgotar o conjunto
+            function baseWords() {
+                let selected = [...new Set(categories.flatMap(c => WORD_BASE[c] || []))];
+                let unused = selected.filter(w => !usedWords.includes(w));
+                if (unused.length == 0) {
+                    usedWords = usedWords.filter(w => !selected.includes(w));
+                    return selected;
+                }
+                return unused;
+            }
+
+            function drawWord() {
+                let base = baseWords().filter(w => !words.includes(w));
+                let word = draw([...words, ...base]);
+                let index = words.indexOf(word);
+                if (index >= 0) {
+                    words.splice(index, 1);
+                }
+                usedWords.push(word);
+                return word;
+            }
+
             function syncWordCounter() {
                 $("#wordCounter").text(words.length);
             }
@@ -171,6 +220,8 @@
                 localStorage.setItem("words", JSON.stringify(words));
                 localStorage.setItem("impostorCount", $('[name="impostorCount"]').val());
                 localStorage.setItem("players", JSON.stringify(players));
+                localStorage.setItem("categories", JSON.stringify(categories));
+                localStorage.setItem("usedWords", JSON.stringify(usedWords));
             }
 
             function load() {
@@ -183,6 +234,8 @@
                 if (impostorCount) {
                     $('[name="impostorCount"]').val(impostorCount);
                 }
+                categories = JSON.parse(localStorage.getItem("categories")) || [];
+                usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
                 let savedPlayers = localStorage.getItem("players");
                 if (savedPlayers) {
                     players = JSON.parse(savedPlayers);
@@ -204,14 +257,14 @@
                     showModal("Deve haver menos impostores que jogadores");
                     return;
                 }
-                if (words.length == 0) {
-                    showModal("Antes adicione alguma palavra");
+                if (words.length == 0 && baseWords().length == 0) {
+                    showModal("Antes adicione alguma palavra ou marque uma categoria");
                     return;
                 }
 
                 let impostors = drawMany([...players], impostorCount);
 
-                let word = draw(words);
+                let word = drawWord();
 
                 players.forEach(player => {
                     let isImpostor = impostors.includes(player);
