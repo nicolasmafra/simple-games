@@ -14,7 +14,7 @@ Status: ✅ feito · ⬜ pendente
 - ✅ **Dark mode por padrão**, seguindo `prefers-color-scheme` via `data-bs-theme` no `<html>` e script curto no `<head>` (`matchMedia`).
 - ✅ **Paleta própria** com CSS variables, sem Sass. A doc do Bootstrap documenta `--bs-body-bg`, `--bs-body-color`, `--bs-tertiary-bg`; para os botões, testar `--bs-btn-*` (`--bs-primary` não está nessa página).
 - ✅ **Duas cores com papel fixo:** accent para o grupo, vermelho para o impostor.
-- ⬜ **Tipografia:** display font só no título (ou system font stack, sem CDN) e palavra secreta bem grande.
+- ✅ **Tipografia:** display font só no título (ou system font stack, sem CDN) e palavra secreta bem grande.
 
 ## 3. Hierarquia e thumb zone
 - ⬜ Ação principal embaixo, destrutiva em cima. "Reiniciar" hoje é `btn-primary` no rodapé; sugestão: `outline-danger`, afastado da ação principal.

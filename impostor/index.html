@@ -25,6 +25,7 @@
             <div id="screen_home" class="screen">
                 <!-- d-grid usa !important e anularia o hide() se ficasse no .screen -->
                 <div class="d-grid gap-3">
+                    <h1 class="app-title text-center my-4">Impostor</h1>
                     <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores</button>
                     <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('words')">Palavras</button>
                     <button type="button" class="btn btn-primary btn-lg" onclick="startMatch(this)">Iniciar</button>
@@ -81,7 +82,7 @@
                         <!-- só a face gira: a área de toque do botão fica parada -->
                         <span id="revealFace" class="position-absolute top-0 bottom-0 start-0 end-0 d-flex flex-column align-items-center justify-content-center rounded px-3 py-5">
                             <span id="revealPrompt">Segure para ver<br /><small>Solte para esconder</small></span>
-                            <span id="revealSecret" class="text-break" style="display:none"></span>
+                            <span id="revealSecret" class="w-100 text-break" style="display:none"></span>
                         </span>
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-lg w-100" onclick="closeReveal()">Pronto</button>

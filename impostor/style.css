@@ -146,6 +146,27 @@ html {
 .role-civil {
     color: var(--role-civil);
 }
+/* título: system font stack do Bootstrap, sem CDN; o destaque vem do peso e do tamanho */
+.app-title {
+    font-size: clamp(3rem, 16vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+}
+/* palavra secreta: ocupa a largura do cartão sem partir no meio */
+#revealSecret {
+    container-type: inline-size;
+}
+.secret-word {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+@supports (font-size: 1cqi) {
+    .secret-word {
+        /* ~0.65em por letra em negrito */
+        font-size: clamp(2rem, calc(100cqi / (var(--len) * .65)), 5.5rem);
+    }
+}
 /* alvo de toque confortável em itens de lista */
 .list-group-item {
     min-height: 3.25rem;
