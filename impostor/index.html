@@ -93,7 +93,7 @@
                     <div class="modal-body text-center">
                     </div>
                     <div class="modal-footer">
-                      <button type="button" id="modalCancel" class="btn btn-secondary btn-lg" data-bs-dismiss="modal">Voltar</button>
+                      <button type="button" id="modalCancel" class="btn btn-secondary btn-lg" data-bs-dismiss="modal"></button>
                       <button type="button" id="modalOk" class="btn btn-primary btn-lg">OK</button>
                     </div>
                 </div>
@@ -307,7 +307,8 @@
 
             function confirmLeave() {
                 showModal("Tem certeza que deseja voltar?", {
-                    okText: "Sim",
+                    okText: "Sair",
+                    cancelText: "Ficar",
                     onOk: () => {
                         showScreen('home');
                         hideModal();
@@ -316,12 +317,13 @@
             }
 
             function confirmRestart() {
-                showModal("Tem certeza que deseja reiniciar?", { okText: "Sim", onOk: startMatch });
+                showModal("Tem certeza que deseja reiniciar?", { okText: "Reiniciar", cancelText: "Manter", onOk: startMatch });
             }
 
             function confirmReveal(player, secretHtml) {
                 showModal(`${player}, clique no botão para ver sua palavra.`, {
                     okText: "Ver",
+                    cancelText: "Fechar",
                     onOk: () => showModal(secretHtml)
                 });
             }
@@ -402,10 +404,10 @@
                 return draws;
             }
 
-            // Com onOk, vira modal de confirmação: ganha o botão Voltar e o botão principal executa a ação
-            function showModal(html, { okText = "OK", onOk } = {}) {
+            // Com onOk, vira modal de confirmação: ganha o botão de cancelar e o botão principal executa a ação
+            function showModal(html, { okText = "OK", cancelText, onOk } = {}) {
                 $('.modal-body').html(html);
-                $('#modalCancel').toggle(Boolean(onOk));
+                $('#modalCancel').text(cancelText).toggle(Boolean(onOk));
                 $('#modalOk').text(okText).off('click').on('click', function () {
                     if (onOk) {
                         onOk(this);
