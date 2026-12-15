@@ -2,6 +2,12 @@
 
 ## Structure
 - Static site, no build step. The impostor game lives in `impostor/index.html` (jQuery + Bootstrap from CDN).
+- Map of `impostor/index.html` (single file: `Grep` these identifiers and `Read` only that range, not the whole file):
+  - reveal card: CSS `#revealCard`, `.role-impostor`, `.role-civil`; JS `openReveal`, `showSecret`, `hideSecret`, `closeReveal`
+  - match: `startMatch`, `drawMatch`, `drawWord`, `baseWords`
+  - packs: `PACKS`, `loadPack`, `loadSelectedPacks`
+  - persistence (`localStorage`): `save`, `load`
+  - dialogs: `showModal`, `hideModal`
 - Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/index.html`.
 - Hints are one broad, everyday association, never more specific or rarer than the word itself (e.g. `cruz` → `sofrimento`, not `madeiro`), and must not give the word away.
 - When the word is specific (e.g. a film or series title), the hint must favor ambiguity: it should fit many candidates, so the impostor is left torn between several options.
@@ -17,7 +23,12 @@
 - `gh pr create` fails in Claude sessions (GraphQL is blocked); use `gh api repos/nicolasmafra/simple-games/pulls`.
 - If a related PR is still open (unmerged), add the new change to that same PR instead of opening a new one.
 - Preview link: every PR body must contain `https://raw.githack.com/nicolasmafra/simple-games/<full-sha>/impostor/index.html`, where `<full-sha>` is the full SHA of the PR's last commit. Never point it at the branch (stale cache).
-- After every push, update the PR body (`gh api -X PATCH repos/nicolasmafra/simple-games/pulls/<n> -f body=...`) with the link for the new last commit. The SHA only exists after the commit, so the link is added or updated by a follow-up PATCH, not in the initial `POST`.
+- The SHA is known right after the commit (`git rev-parse HEAD`), before the push. For a new PR, put the link in the initial `POST` body. After every further push to an open PR, update the body with `gh api -X PATCH repos/nicolasmafra/simple-games/pulls/<n> -f body=...` using the new last commit's SHA.
+
+## Token efficiency
+- Paths are known (see Structure): skip `Glob`/`ToolSearch` detours and `Read` only the needed ranges.
+- Run independent tool calls in parallel; chain commit, push and the `gh api` call in one `Bash` call (no `| tail` hiding the push's exit status); merge edits to adjacent code into one `Edit`.
+- Keep PR bodies and replies short: don't repeat the commit message in the PR body or the PR body in the reply.
 
 ## Testing (only if the user agrees)
 - There is no test suite. Use Playwright against a local HTTP server (`fetch` does not work over `file://`).
