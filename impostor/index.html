@@ -15,10 +15,13 @@
     </head>
     <body onload="start()" class="p-3">
         <main>
-            <div id="screen_home" class="screen d-grid gap-3">
-                <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores</button>
-                <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('words')">Palavras</button>
-                <button type="button" class="btn btn-primary btn-lg" onclick="startMatch(this)">Iniciar</button>
+            <div id="screen_home" class="screen">
+                <!-- d-grid usa !important e anularia o hide() se ficasse no .screen -->
+                <div class="d-grid gap-3">
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores</button>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('words')">Palavras</button>
+                    <button type="button" class="btn btn-primary btn-lg" onclick="startMatch(this)">Iniciar</button>
+                </div>
             </div>
             <form id="screen_players" class="screen" style="display:none">
                 <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
