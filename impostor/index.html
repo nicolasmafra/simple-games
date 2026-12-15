@@ -79,10 +79,10 @@
                 </div>
             </form>
             <div id="screen_match" class="screen" style="display:none">
-                <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
+                <button type="button" class="btn btn-outline-secondary mb-3" onclick="confirmLeave()">&larr; Voltar</button>
                 <div id="result">
                 </div>
-                <button type="button" class="btn btn-primary w-100 mt-4" onclick="startMatch(this)">Reiniciar</button>
+                <button type="button" class="btn btn-primary w-100 mt-4" onclick="confirmRestart()">Reiniciar</button>
                 <input type="button" id="result_template" class="btn btn-secondary form-control mt-3" style="display:none" />
             </div>
         </main>
@@ -93,7 +93,8 @@
                     <div class="modal-body text-center">
                     </div>
                     <div class="modal-footer">
-                      <button type="button" class="btn btn-primary btn-lg" data-bs-dismiss="modal">OK</button>
+                      <button type="button" id="modalCancel" class="btn btn-secondary btn-lg" data-bs-dismiss="modal"></button>
+                      <button type="button" id="modalOk" class="btn btn-primary btn-lg">OK</button>
                     </div>
                 </div>
             </div>
@@ -304,6 +305,29 @@
                 }
             }
 
+            function confirmLeave() {
+                showModal("Tem certeza que deseja voltar?", {
+                    okText: "Sair",
+                    cancelText: "Ficar",
+                    onOk: () => {
+                        showScreen('home');
+                        hideModal();
+                    }
+                });
+            }
+
+            function confirmRestart() {
+                showModal("Tem certeza que deseja reiniciar?", { okText: "Reiniciar", cancelText: "Manter", onOk: startMatch });
+            }
+
+            function confirmReveal(player, secretHtml) {
+                showModal(`${player}, clique no botão para ver sua palavra.`, {
+                    okText: "Ver",
+                    cancelText: "Fechar",
+                    onOk: () => showModal(secretHtml)
+                });
+            }
+
             async function startMatch(button) {
                 button.disabled = true;
                 try {
@@ -356,11 +380,10 @@
                     let resultItem = $('#result_template').clone();
                     resultItem.show();
                     resultItem.val(player);
-                    if (isImpostor) {
-                        resultItem.on('click', () => showModal(`${player}, você é o <b>impostor</b>!${hintText}`));
-                    } else {
-                        resultItem.on('click', () => showModal(`${player}, a palavra é:<br /><br /><b>${word}</b>`));
-                    }
+                    let secretHtml = isImpostor
+                        ? `${player}, você é o <b>impostor</b>!${hintText}`
+                        : `${player}, a palavra é:<br /><br /><b>${word}</b>`;
+                    resultItem.on('click', () => confirmReveal(player, secretHtml));
                     resultContainer.append(resultItem);
                 });
                 syncWordCounter();
@@ -381,9 +404,22 @@
                 return draws;
             }
 
-            function showModal(html) {
-                $('.modal-body').html(html)
+            // Com onOk, vira modal de confirmação: ganha o botão de cancelar e o botão principal executa a ação
+            function showModal(html, { okText = "OK", cancelText, onOk } = {}) {
+                $('.modal-body').html(html);
+                $('#modalCancel').text(cancelText).toggle(Boolean(onOk));
+                $('#modalOk').text(okText).off('click').on('click', function () {
+                    if (onOk) {
+                        onOk(this);
+                    } else {
+                        hideModal();
+                    }
+                });
                 $('.modal').modal('show');
+            }
+
+            function hideModal() {
+                $('.modal').modal('hide');
             }
         </script>
         <script async data-id="101440046" src="//static.getclicky.com/js"></script>
