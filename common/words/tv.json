@@ -1,0 +1,44 @@
+{
+    "Filmes": {
+        "Titanic": "romance", "Avatar": "natureza", "Star Wars": "batalha",
+        "Harry Potter": "escola", "O Senhor dos Anéis": "jornada", "Jurassic Park": "ciência",
+        "Matrix": "realidade", "Vingadores": "equipe", "Homem-Aranha": "cidade",
+        "Batman": "justiça", "Superman": "salvador", "Piratas do Caribe": "tesouro",
+        "Indiana Jones": "aventura", "De Volta para o Futuro": "viagem", "E.T.": "amizade",
+        "Tubarão": "perigo", "Rocky": "superação", "Velozes e Furiosos": "velocidade",
+        "O Poderoso Chefão": "família", "Esqueceram de Mim": "criança", "Forrest Gump": "vida",
+        "Jumanji": "jogo", "Transformers": "guerra", "Crepúsculo": "paixão",
+        "Tropa de Elite": "polícia", "O Auto da Compadecida": "esperteza", "Cidade de Deus": "crime",
+        "Central do Brasil": "viagem", "Minha Mãe É uma Peça": "família", "Ainda Estou Aqui": "memória"
+    },
+    "Séries": {
+        "Chaves": "vizinhança", "Chapolin": "herói", "Friends": "amizade",
+        "Game of Thrones": "poder", "Breaking Bad": "crime", "Stranger Things": "mistério",
+        "La Casa de Papel": "plano", "The Walking Dead": "sobrevivência", "Round 6": "jogo",
+        "Grey's Anatomy": "profissão", "Todo Mundo Odeia o Chris": "adolescência", "Um Maluco no Pedaço": "mudança",
+        "Eu, a Patroa e as Crianças": "família", "Lost": "sobrevivência", "Wandinha": "escola",
+        "The Big Bang Theory": "inteligência", "A Grande Família": "casa", "Sítio do Picapau Amarelo": "imaginação",
+        "Castelo Rá-Tim-Bum": "magia"
+    },
+    "Desenhos": {
+        "Os Simpsons": "família", "Tom e Jerry": "perseguição", "Scooby-Doo": "mistério",
+        "Pica-Pau": "confusão", "Mickey Mouse": "clássico", "Looney Tunes": "confusão",
+        "Bob Esponja": "trabalho", "Dragon Ball": "luta", "Naruto": "treinamento",
+        "Pokémon": "criaturas", "Os Cavaleiros do Zodíaco": "proteção", "Turma da Mônica": "infância",
+        "Peppa Pig": "infância", "Galinha Pintadinha": "música", "Os Flintstones": "passado",
+        "Os Jetsons": "futuro", "As Meninas Superpoderosas": "trio", "Ben 10": "transformação",
+        "Toy Story": "amizade", "Shrek": "conto", "O Rei Leão": "herança",
+        "Frozen": "irmãos", "Procurando Nemo": "busca", "Carros": "corrida",
+        "Os Incríveis": "poderes", "A Era do Gelo": "jornada", "Branca de Neve": "conto",
+        "Cinderela": "conto", "Aladdin": "desejo", "Madagascar": "viagem"
+    },
+    "Novelas e programas": {
+        "Avenida Brasil": "vingança", "O Clone": "cultura", "Pantanal": "natureza",
+        "O Rei do Gado": "fazenda", "Roque Santeiro": "cidade", "Vale Tudo": "ambição",
+        "Carrossel": "escola", "Chiquititas": "infância", "Rebelde": "escola",
+        "A Usurpadora": "troca", "Maria do Bairro": "superação", "Big Brother Brasil": "convivência",
+        "A Fazenda": "convivência", "MasterChef": "competição", "The Voice": "competição",
+        "Domingão": "auditório", "Programa Silvio Santos": "auditório", "Jornal Nacional": "noite",
+        "Fantástico": "domingo", "Telecurso": "aprendizado"
+    }
+}
