@@ -11,6 +11,7 @@
 
 ## Workflow
 - After a code change, open a PR against `main` without asking for confirmation.
+- After opening the PR, send the user the preview link: `https://raw.githack.com/nicolasmafra/simple-games/<branch>/impostor/index.html`.
 - Testing is optional: open the PR first, then ask the user before running any tests.
 - `gh pr create` fails in Claude sessions (GraphQL is blocked); use `gh api repos/nicolasmafra/simple-games/pulls`.
 
