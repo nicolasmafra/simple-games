@@ -1,6 +1,4 @@
-// Substantivos em português (pt-BR) para jogos como impostor e mímica.
-// Lista curada manualmente, agrupada por categoria.
-const WORD_BASE = {
+{
     "Animais": [
         "abelha", "aranha", "arara", "avestruz", "baleia", "barata", "beija-flor", "bode",
         "boi", "borboleta", "burro", "cabra", "cachorro", "camaleão", "camelo", "camundongo",
@@ -12,7 +10,7 @@ const WORD_BASE = {
         "panda", "papagaio", "pato", "pavão", "peixe", "pelicano", "pinguim", "polvo",
         "porco", "preguiça", "raposa", "rato", "rinoceronte", "sapo", "tamanduá", "tartaruga",
         "tatu", "tigre", "touro", "tubarão", "tucano", "urso", "vaca", "veado",
-        "zebra", "águia",
+        "zebra", "águia"
     ],
     "Comidas e bebidas": [
         "abacate", "abacaxi", "abóbora", "alface", "alho", "almôndega", "amendoim", "arroz",
@@ -26,7 +24,7 @@ const WORD_BASE = {
         "ovo", "panqueca", "pastel", "paçoca", "pepino", "pera", "picolé", "pimenta",
         "pipoca", "pizza", "presunto", "pudim", "pão", "pêssego", "queijo", "quiabo",
         "rapadura", "salada", "salsicha", "sanduíche", "sopa", "sorvete", "suco", "sushi",
-        "tapioca", "tomate", "torta", "uva", "vinho",
+        "tapioca", "tomate", "torta", "uva", "vinho"
     ],
     "Objetos": [
         "abajur", "agulha", "alicate", "almofada", "anel", "apito", "aspirador", "balança",
@@ -45,7 +43,7 @@ const WORD_BASE = {
         "rede", "relógio", "remo", "rádio", "régua", "sabonete", "sapato", "serrote",
         "sino", "sofá", "tambor", "tapete", "teclado", "telefone", "telescópio", "televisão",
         "tesoura", "toalha", "tomada", "torneira", "travesseiro", "troféu", "vara", "vaso",
-        "vassoura", "vela", "ventilador", "violino", "violão", "ímã", "óculos",
+        "vassoura", "vela", "ventilador", "violino", "violão", "ímã", "óculos"
     ],
     "Lugares": [
         "academia", "aeroporto", "aldeia", "aquário", "arquibancada", "auditório", "açougue", "banco",
@@ -58,7 +56,7 @@ const WORD_BASE = {
         "padaria", "palácio", "parque", "pirâmide", "piscina", "pizzaria", "ponte", "porto",
         "praia", "praça", "prefeitura", "presídio", "pântano", "quartel", "restaurante", "rodoviária",
         "shopping", "sorveteria", "supermercado", "sótão", "teatro", "templo", "tribunal", "túnel",
-        "universidade", "usina", "vulcão", "zoológico",
+        "universidade", "usina", "vulcão", "zoológico"
     ],
     "Profissões": [
         "advogado", "agricultor", "alfaiate", "arqueólogo", "arquiteto", "astronauta", "astrônomo", "ator",
@@ -69,14 +67,14 @@ const WORD_BASE = {
         "juiz", "lenhador", "locutor", "maestro", "marceneiro", "marinheiro", "mecânico", "mergulhador",
         "minerador", "motorista", "mágico", "médico", "músico", "padeiro", "palhaço", "pedreiro",
         "pescador", "piloto", "pintor", "pirata", "policial", "porteiro", "professor", "programador",
-        "psicólogo", "sapateiro", "segurança", "soldado", "taxista", "vendedor", "veterinário", "vigia",
+        "psicólogo", "sapateiro", "segurança", "soldado", "taxista", "vendedor", "veterinário", "vigia"
     ],
     "Transportes": [
         "ambulância", "avião", "balão", "barco", "bicicleta", "bonde", "caiaque", "caminhonete",
         "caminhão", "canoa", "carro", "carroça", "carruagem", "escavadeira", "foguete", "helicóptero",
         "jangada", "jipe", "lancha", "limusine", "metrô", "moto", "navio", "paraquedas",
         "patinete", "patins", "prancha", "skate", "submarino", "tanque", "teleférico", "trator",
-        "trem", "trenó", "triciclo", "táxi", "van", "veleiro", "ônibus",
+        "trem", "trenó", "triciclo", "táxi", "van", "veleiro", "ônibus"
     ],
     "Natureza": [
         "arco-íris", "areia", "cacto", "caverna", "cogumelo", "cometa", "coral", "deserto",
@@ -84,7 +82,7 @@ const WORD_BASE = {
         "girassol", "grama", "lago", "lama", "lua", "mar", "montanha", "neblina",
         "neve", "nuvem", "oceano", "onda", "orvalho", "pedra", "planeta", "raio",
         "raiz", "relâmpago", "rio", "rocha", "rosa", "semente", "sol", "sombra",
-        "terremoto", "tornado", "trovão", "vento", "vulcão", "árvore",
+        "terremoto", "tornado", "trovão", "vento", "vulcão", "árvore"
     ],
     "Esportes e lazer": [
         "alpinismo", "atletismo", "balé", "baralho", "basquete", "beisebol", "boliche", "boxe",
@@ -92,6 +90,6 @@ const WORD_BASE = {
         "escalada", "esgrima", "futebol", "ginástica", "golfe", "handebol", "hipismo", "ioga",
         "judô", "maratona", "mergulho", "natação", "patinação", "pescaria", "peteca", "pingue-pongue",
         "quebra-cabeça", "queimada", "rapel", "remo", "skate", "surfe", "tênis", "vôlei",
-        "xadrez",
-    ],
-};
+        "xadrez"
+    ]
+}

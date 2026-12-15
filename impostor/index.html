@@ -62,6 +62,10 @@
             </form>
             <form id="menu_words" class="menu" style="display:none">
                 <fieldset class="mb-3">
+                    <legend class="fs-6">Pacotes de palavras:</legend>
+                    <div id="packList"></div>
+                </fieldset>
+                <fieldset class="mb-3">
                     <legend class="fs-6">Palavras do sorteio:</legend>
                     <div id="categoryList"></div>
                     <div class="form-check">
@@ -99,8 +103,11 @@
 
         <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js" integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8=" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-        <script src="../common/words-pt.js"></script>
         <script>
+            // pacotes disponíveis: cada id corresponde a ../common/words/<id>.json
+            const PACKS = { comum: "Comum" };
+            let loadedPacks = {};
+            let selectedPacks = ["comum"];
             let words = [];
             let players = [];
             // guarda o que foi desmarcado: assim o padrão é tudo marcado
@@ -112,7 +119,8 @@
                 $('#menu_players').on("submit", addPlayer);
                 $('#menu_words').on("submit", addWord);
                 load();
-                renderCategoryList();
+                renderPackList();
+                loadSelectedPacks();
                 $('#useCustomWords').on('change', function () {
                     useCustomWords = this.checked;
                     syncCustomWords();
@@ -167,21 +175,76 @@
                 save();
             }
 
+            async function loadPack(id) {
+                if (!loadedPacks[id]) {
+                    let response = await fetch(`../common/words/${id}.json`);
+                    if (!response.ok) {
+                        throw new Error(`Pacote ${id}: HTTP ${response.status}`);
+                    }
+                    loadedPacks[id] = await response.json();
+                }
+            }
+
+            // Carrega o que falta dos pacotes marcados; devolve false se algum falhar
+            async function loadSelectedPacks() {
+                try {
+                    await Promise.all(selectedPacks.map(loadPack));
+                    return true;
+                } catch (error) {
+                    console.error(error);
+                    showModal("Não foi possível carregar as palavras. Verifique a conexão.");
+                    return false;
+                } finally {
+                    renderCategoryList();
+                }
+            }
+
+            function renderPackList() {
+                Object.entries(PACKS).forEach(([id, name]) => {
+                    let checkbox = $('<input type="checkbox" class="form-check-input">')
+                        .attr('id', `pack_${id}`)
+                        .prop('checked', selectedPacks.includes(id))
+                        .on('change', function () {
+                            selectedPacks = selectedPacks.filter(p => p !== id);
+                            if (this.checked) {
+                                selectedPacks.push(id);
+                            }
+                            save();
+                            loadSelectedPacks();
+                        });
+                    let label = $('<label class="form-check-label">')
+                        .attr('for', `pack_${id}`)
+                        .text(name);
+                    $('<div class="form-check">').append(checkbox, label).appendTo('#packList');
+                });
+            }
+
+            // Categorias dos pacotes marcados e já carregados. A chave inclui o pacote,
+            // pois pacotes diferentes podem ter categorias de mesmo nome.
+            function categories() {
+                return selectedPacks
+                    .filter(id => loadedPacks[id])
+                    .flatMap(id => Object.entries(loadedPacks[id])
+                        .map(([name, list]) => ({ key: `${id}/${name}`, pack: id, name, list })));
+            }
+
             function renderCategoryList() {
-                Object.entries(WORD_BASE).forEach(([category, list], i) => {
+                $('#categoryList').empty();
+                categories().forEach(({ key, pack, name, list }, i) => {
                     let checkbox = $('<input type="checkbox" class="form-check-input">')
                         .attr('id', `category_${i}`)
-                        .prop('checked', !uncheckedCategories.includes(category))
+                        .prop('checked', !uncheckedCategories.includes(key))
                         .on('change', function () {
-                            uncheckedCategories = uncheckedCategories.filter(c => c !== category);
+                            uncheckedCategories = uncheckedCategories.filter(c => c !== key);
                             if (!this.checked) {
-                                uncheckedCategories.push(category);
+                                uncheckedCategories.push(key);
                             }
                             save();
                         });
+                    let prefix = selectedPacks.length > 1 ? `${PACKS[pack]}: ` : '';
                     let label = $('<label class="form-check-label">')
                         .attr('for', `category_${i}`)
-                        .text(`${category} (${list.length})`);
+                        .text(`${prefix}${name} (${list.length})`);
                     $('<div class="form-check">').append(checkbox, label).appendTo('#categoryList');
                 });
             }
@@ -197,8 +260,8 @@
 
             // Palavra das categorias marcadas, sem repetir até esgotar o conjunto
             function baseWords() {
-                let categories = Object.keys(WORD_BASE).filter(c => !uncheckedCategories.includes(c));
-                let selected = [...new Set(categories.flatMap(c => WORD_BASE[c]))];
+                let checked = categories().filter(c => !uncheckedCategories.includes(c.key));
+                let selected = [...new Set(checked.flatMap(c => c.list))];
                 let unused = selected.filter(w => !usedWords.includes(w));
                 if (unused.length == 0) {
                     usedWords = usedWords.filter(w => !selected.includes(w));
@@ -242,6 +305,7 @@
 
             function save() {
                 localStorage.setItem("words", JSON.stringify(words));
+                localStorage.setItem("selectedPacks", JSON.stringify(selectedPacks));
                 localStorage.setItem("impostorCount", $('[name="impostorCount"]').val());
                 localStorage.setItem("players", JSON.stringify(players));
                 localStorage.setItem("uncheckedCategories", JSON.stringify(uncheckedCategories));
@@ -259,7 +323,11 @@
                 if (impostorCount) {
                     $('[name="impostorCount"]').val(impostorCount);
                 }
-                uncheckedCategories = JSON.parse(localStorage.getItem("uncheckedCategories")) || [];
+                selectedPacks = (JSON.parse(localStorage.getItem("selectedPacks")) || ["comum"])
+                    .filter(id => id in PACKS);
+                // chaves salvas antes dos pacotes não têm prefixo: pertencem ao "comum"
+                uncheckedCategories = (JSON.parse(localStorage.getItem("uncheckedCategories")) || [])
+                    .map(c => c.includes('/') ? c : `comum/${c}`);
                 useCustomWords = JSON.parse(localStorage.getItem("useCustomWords")) ?? true;
                 usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
                 let savedPlayers = localStorage.getItem("players");
@@ -269,7 +337,7 @@
                 }
             }
 
-            function startMatch() {
+            async function startMatch() {
                 let resultContainer = $("#result");
                 resultContainer.empty();
 
@@ -281,6 +349,9 @@
                 }
                 if (impostorCount >= players.length) {
                     showModal("Deve haver menos impostores que jogadores");
+                    return;
+                }
+                if (!await loadSelectedPacks()) {
                     return;
                 }
                 if (customWords().length == 0 && baseWords().length == 0) {
