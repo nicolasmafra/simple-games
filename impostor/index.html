@@ -26,52 +26,60 @@
                 <!-- d-grid usa !important e anularia o hide() se ficasse no .screen -->
                 <div class="d-grid gap-3">
                     <h1 class="app-title text-center my-4">Impostor</h1>
-                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores</button>
-                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('words')">Palavras</button>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores<small id="playersSummary" class="d-block fs-6 opacity-75"></small></button>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('words')">Palavras<small id="wordsSummary" class="d-block fs-6 opacity-75"></small></button>
                     <button type="button" class="btn btn-primary btn-lg" onclick="startMatch(this)">Iniciar</button>
                 </div>
             </div>
             <form id="screen_players" class="screen" style="display:none">
-                <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
-                <div class="form-floating mb-3">
-                    <input id="impostorCount" name="impostorCount" type="number" min="1" inputmode="numeric" class="form-control" placeholder="anything" value="1" />
-                    <label for="impostorCount">Quantos impostores?</label>
-                </div>
-                <div class="form-floating mb-3">
-                    <input id="newPlayer" name="newPlayer" class="form-control" placeholder="anything" autocomplete="off" />
-                    <label for="newPlayer">Nome do jogador</label>
-                </div>
-                <button type="submit" class="btn btn-secondary btn-lg w-100 mb-3">Adicionar jogador</button>
-                <div class="list-group" id="playerList">
-                    <div class="list-group-item text-body-secondary empty">Nenhum jogador adicionado.</div>
-                    <button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-2 template" onclick="confirmRemovePlayer(this)">
-                        <span class="content text-break text-start"></span>
-                        <span class="text-danger" aria-label="Remover">&#10005;</span>
-                    </button>
+                <div class="d-flex flex-column screen-fill">
+                    <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
+                    <div class="form-floating mb-3">
+                        <input id="impostorCount" name="impostorCount" type="number" min="1" inputmode="numeric" class="form-control" placeholder="anything" value="1" />
+                        <label for="impostorCount">Quantos impostores?</label>
+                    </div>
+                    <div class="list-group" id="playerList">
+                        <div class="list-group-item text-body-secondary empty">Nenhum jogador adicionado.</div>
+                        <button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-2 template" onclick="confirmRemovePlayer(this)">
+                            <span class="content text-break text-start"></span>
+                            <span class="text-danger" aria-label="Remover">&#10005;</span>
+                        </button>
+                    </div>
+                    <div class="action-bar mt-auto">
+                        <div class="form-floating mb-3">
+                            <input id="newPlayer" name="newPlayer" class="form-control" placeholder="anything" autocomplete="off" />
+                            <label for="newPlayer">Nome do jogador</label>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-lg w-100">Adicionar jogador</button>
+                    </div>
                 </div>
             </form>
             <form id="screen_words" class="screen" style="display:none">
-                <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
-                <fieldset class="mb-3">
-                    <legend class="fs-6">Pacotes de palavras:</legend>
-                    <div id="packList" class="list-group"></div>
-                </fieldset>
-                <div class="list-group mb-3">
-                    <label class="list-group-item d-flex align-items-center gap-3 py-3">
-                        <input type="checkbox" class="form-check-input m-0" id="useCustomWords">
-                        <span>Palavras personalizadas (<span id="wordCounter">0</span>)</span>
-                    </label>
-                </div>
-                <div id="customWords">
-                    <div class="form-floating mb-3">
-                        <input id="newWord" name="newWord" class="form-control" placeholder="anything" autocomplete="off" />
-                        <label for="newWord">Nova palavra</label>
+                <div class="d-flex flex-column screen-fill">
+                    <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
+                    <fieldset class="mb-3">
+                        <legend class="fs-6">Pacotes de palavras:</legend>
+                        <div id="packList" class="list-group"></div>
+                    </fieldset>
+                    <div class="list-group mb-3">
+                        <label class="list-group-item d-flex align-items-center gap-3 py-3">
+                            <input type="checkbox" class="form-check-input m-0" id="useCustomWords">
+                            <span>Palavras personalizadas (<span id="wordCounter">0</span>)</span>
+                        </label>
                     </div>
-                    <div class="form-floating mb-3">
-                        <input id="newHint" name="newHint" class="form-control" placeholder="anything" autocomplete="off" />
-                        <label for="newHint">Palavra dica</label>
+                    <div id="customWords">
+                        <div class="form-floating mb-3">
+                            <input id="newWord" name="newWord" class="form-control" placeholder="anything" autocomplete="off" />
+                            <label for="newWord">Nova palavra</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input id="newHint" name="newHint" class="form-control" placeholder="anything" autocomplete="off" />
+                            <label for="newHint">Palavra dica</label>
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-secondary btn-lg w-100">Adicionar palavra</button>
+                    <div id="addWordBar" class="action-bar mt-auto">
+                        <button type="submit" class="btn btn-secondary btn-lg w-100">Adicionar palavra</button>
+                    </div>
                 </div>
             </form>
             <div id="screen_reveal" class="screen" style="display:none">
@@ -90,8 +98,8 @@
             </div>
             <div id="screen_match" class="screen" style="display:none">
                 <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="confirmLeave()">&larr; Voltar</button>
+                <button type="button" class="btn btn-outline-danger btn-lg w-100 mb-4" onclick="confirmRestart()">Reiniciar</button>
                 <div id="result" class="d-grid gap-3"></div>
-                <button type="button" class="btn btn-primary btn-lg w-100 mt-4" onclick="confirmRestart()">Reiniciar</button>
                 <input type="button" id="result_template" class="btn btn-secondary btn-lg w-100" style="display:none" />
             </div>
         </main>

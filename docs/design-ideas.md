@@ -17,9 +17,9 @@ Status: ✅ feito · ⬜ pendente
 - ✅ **Tipografia:** display font só no título (ou system font stack, sem CDN) e palavra secreta bem grande.
 
 ## 3. Hierarquia e thumb zone
-- ⬜ Ação principal embaixo, destrutiva em cima. "Reiniciar" hoje é `btn-primary` no rodapé; sugestão: `outline-danger`, afastado da ação principal.
-- ⬜ **Botão principal fixo no rodapé** (`position: sticky; bottom`) nas telas de jogadores e palavras.
-- ⬜ **Home informativa:** subtítulos nos botões ("4 jogadores · 1 impostor", "11 pacotes · 3 personalizadas").
+- ✅ Ação principal embaixo, destrutiva em cima. "Reiniciar" hoje é `btn-primary` no rodapé; sugestão: `outline-danger`, afastado da ação principal.
+- ✅ **Botão principal fixo no rodapé** (`position: sticky; bottom`) nas telas de jogadores e palavras.
+- ✅ **Home informativa:** subtítulos nos botões ("4 jogadores · 1 impostor", "11 pacotes · 3 personalizadas").
 
 ## 4. Componentes
 - ⬜ **Stepper − 1 +** para "Quantos impostores?" (`d-grid` em 3 colunas, alvos grandes). É o caso em que linha inteira de um só controle não serve.
