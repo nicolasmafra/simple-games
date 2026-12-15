@@ -66,9 +66,9 @@
                 <!-- d-flex usa !important: fica num filho para não anular o hide() do .screen -->
                 <div class="d-flex flex-column gap-3" style="min-height: calc(100dvh - 2rem)">
                     <h1 id="revealPlayer" class="fs-3 text-center text-break m-0"></h1>
-                    <button type="button" id="revealCard" class="btn btn-lg w-100 flex-grow-1 d-flex p-0">
+                    <button type="button" id="revealCard" class="btn btn-lg w-100 flex-grow-1 position-relative">
                         <!-- só a face gira: a área de toque do botão fica parada -->
-                        <span id="revealFace" class="d-flex flex-grow-1 align-items-center justify-content-center rounded p-3">
+                        <span id="revealFace" class="position-absolute top-0 bottom-0 start-0 end-0 d-flex flex-column align-items-center justify-content-center rounded px-3 py-5">
                             <span id="revealPrompt">Segure para ver<br /><small>Solte para esconder</small></span>
                             <span id="revealSecret" class="text-break" style="display:none"></span>
                         </span>

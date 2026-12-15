@@ -39,7 +39,7 @@ html {
     --bs-btn-active-bg: transparent;
     --bs-btn-active-border-color: transparent;
     --bs-btn-focus-shadow-rgb: 255, 255, 255;
-    min-height: 55vh;
+    min-height: 70vh;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
