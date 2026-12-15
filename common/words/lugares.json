@@ -1,0 +1,16 @@
+{
+    "Cidades e países": {
+        "Paris": "romance", "Londres": "realeza", "Roma": "história", "Nova York": "multidão",
+        "Tóquio": "tecnologia", "Rio de Janeiro": "paisagem", "São Paulo": "multidão", "Salvador": "festa",
+        "Veneza": "água", "Dubai": "riqueza", "Las Vegas": "festa", "Japão": "tradição",
+        "China": "tradição", "Itália": "comida", "França": "elegância", "Argentina": "rivalidade",
+        "México": "festa", "Austrália": "distância", "Índia": "multidão", "Rússia": "frio",
+        "Suíça": "riqueza", "Grécia": "história", "Amazônia": "natureza"
+    },
+    "Pontos famosos": {
+        "Cristo Redentor": "turismo", "Torre Eiffel": "turismo", "Estátua da Liberdade": "turismo", "Coliseu": "história",
+        "Muralha da China": "história", "Taj Mahal": "romance", "Big Ben": "tempo", "Cataratas do Iguaçu": "natureza",
+        "Fernando de Noronha": "natureza", "Saara": "calor", "Everest": "desafio", "Antártida": "frio",
+        "Disney": "infância", "Maracanã": "multidão", "Vaticano": "fé"
+    }
+}

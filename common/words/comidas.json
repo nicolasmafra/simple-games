@@ -1,0 +1,13 @@
+{
+    "Pratos e doces": {
+        "acarajé": "tradição", "pão de queijo": "lanche", "cuscuz": "café da manhã", "vatapá": "tradição",
+        "baião de dois": "almoço", "strogonoff": "almoço", "risoto": "jantar", "nhoque": "domingo",
+        "yakisoba": "mistura", "tacos": "mistura", "kebab": "rua", "cachorro-quente": "rua",
+        "batata frita": "acompanhamento", "vinagrete": "acompanhamento", "polenta": "acompanhamento", "pamonha": "festa",
+        "quentão": "festa", "beijinho": "festa", "quindim": "sobremesa", "pavê": "sobremesa",
+        "mousse": "sobremesa", "rabanada": "Natal", "panetone": "Natal", "chester": "Natal",
+        "ovo de Páscoa": "presente", "churros": "rua", "cocada": "praia", "água de coco": "praia",
+        "guaraná": "refresco", "limonada": "refresco", "vitamina": "café da manhã", "chimarrão": "costume",
+        "fondue": "frio", "esfiha": "lanche", "misto-quente": "lanche"
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "Gêneros": {
+        "samba": "carnaval", "frevo": "carnaval", "axé": "carnaval", "forró": "dança",
+        "tango": "dança", "valsa": "dança", "funk": "batida", "rap": "batida",
+        "música eletrônica": "batida", "rock": "rebeldia", "heavy metal": "rebeldia", "sertanejo": "saudade",
+        "bossa nova": "calma", "MPB": "poesia", "pagode": "encontro", "reggae": "calma",
+        "ópera": "teatro", "gospel": "fé", "jazz": "improviso"
+    },
+    "Instrumentos": {
+        "sanfona": "festa", "pandeiro": "roda", "cavaquinho": "roda", "berimbau": "roda",
+        "flauta": "sopro", "saxofone": "sopro", "trompete": "sopro", "bateria": "ritmo",
+        "triângulo": "ritmo", "contrabaixo": "cordas"
+    },
+    "Artistas": {
+        "Roberto Carlos": "romance", "Michael Jackson": "dança", "Elvis Presley": "dança", "Madonna": "polêmica",
+        "Beatles": "multidão", "Queen": "multidão", "Anitta": "sucesso", "Ivete Sangalo": "carnaval",
+        "Caetano Veloso": "poesia", "Gilberto Gil": "poesia", "Luiz Gonzaga": "saudade", "Marília Mendonça": "saudade",
+        "Raul Seixas": "rebeldia", "Beethoven": "clássico", "Mozart": "clássico"
+    }
+}
