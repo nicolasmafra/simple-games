@@ -14,21 +14,14 @@
         </style>
     </head>
     <body onload="start()" class="p-3">
-        <nav class="mb-3">
-            <ul class="nav nav-tabs">
-                <li class="nav-item">
-                    <a class="nav-link active" data-menu="players" onclick="showMenu(this)">Jogadores</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-menu="words" onclick="showMenu(this)">Palavras</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-menu="match" onclick="showMenu(this)">Partida</a>
-                </li>
-            </ul>
-        </nav>
         <main>
-            <form id="menu_players" class="menu">
+            <div id="screen_home" class="screen d-grid gap-3">
+                <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores</button>
+                <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('words')">Palavras</button>
+                <button type="button" class="btn btn-primary btn-lg" onclick="startMatch(this)">Iniciar</button>
+            </div>
+            <form id="screen_players" class="screen" style="display:none">
+                <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
                 <div class="form-floating mb-3">
                     <input name="impostorCount" type="number" class="form-control" placeholder="anything" value="1" />
                     <label for="impostorCount" class="form-label">Quantos impostores?</label>
@@ -60,7 +53,8 @@
                     </tbody>
                 </table>
             </form>
-            <form id="menu_words" class="menu" style="display:none">
+            <form id="screen_words" class="screen" style="display:none">
+                <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
                 <fieldset class="mb-3">
                     <legend class="fs-6">Pacotes de palavras:</legend>
                     <div id="packList"></div>
@@ -81,8 +75,8 @@
                     <input type="submit" class="btn btn-secondary" value="Adicionar palavra">
                 </div>
             </form>
-            <div id="menu_match" class="menu" style="display:none">
-                <input type="button" class="btn btn-primary" onclick="startMatch()" value="Sortear">
+            <div id="screen_match" class="screen" style="display:none">
+                <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
                 <div id="result">
                 </div>
                 <input type="button" id="result_template" class="btn btn-secondary form-control mt-3" style="display:none" />
@@ -114,8 +108,8 @@
             let usedWords = [];
 
             function start() {
-                $('#menu_players').on("submit", addPlayer);
-                $('#menu_words').on("submit", addWord);
+                $('#screen_players').on("submit", addPlayer);
+                $('#screen_words').on("submit", addWord);
                 load();
                 renderPackList();
                 loadSelectedPacks();
@@ -127,12 +121,9 @@
                 syncCustomWords();
             }
 
-            function showMenu(dom) {
-                let element = $(dom);
-                $('.menu').hide();
-                $('#menu_' + element.data('menu')).show();
-                $('nav a').removeClass('active');
-                element.addClass('active');
+            function showScreen(name) {
+                $('.screen').hide();
+                $('#screen_' + name).show();
             }
 
             function addPlayer(event) {
@@ -309,7 +300,20 @@
                 }
             }
 
-            async function startMatch() {
+            async function startMatch(button) {
+                button.disabled = true;
+                try {
+                    if (await drawMatch()) {
+                        showScreen('match');
+                        showModal("Palavra sorteada!");
+                    }
+                } finally {
+                    button.disabled = false;
+                }
+            }
+
+            // Sorteia a partida; devolve false se não for possível
+            async function drawMatch() {
                 let resultContainer = $("#result");
                 resultContainer.empty();
 
@@ -317,18 +321,18 @@
 
                 if (players.length < 2) {
                     showModal("Adicione mais jogadores");
-                    return;
+                    return false;
                 }
                 if (impostorCount >= players.length) {
                     showModal("Deve haver menos impostores que jogadores");
-                    return;
+                    return false;
                 }
                 if (!await loadSelectedPacks()) {
-                    return;
+                    return false;
                 }
                 if (customWords().length == 0 && baseWords().length == 0) {
                     showModal("Antes adicione alguma palavra ou marque um pacote");
-                    return;
+                    return false;
                 }
 
                 let impostors = drawMany([...players], impostorCount);
@@ -355,7 +359,7 @@
                 });
                 syncWordCounter();
                 save();
-                showModal("Palavra sorteada!");
+                return true;
             }
 
             function draw(items) {
