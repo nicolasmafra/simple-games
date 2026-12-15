@@ -1,5 +1,14 @@
 {
     "Profissões": {
-
+        "aeromoça": "viagem", "maquinista": "viagem", "comissário": "atendimento", "recepcionista": "atendimento",
+        "caixa de banco": "dinheiro", "contador": "números", "economista": "dinheiro", "matemático": "números",
+        "historiador": "pesquisa", "biólogo": "pesquisa", "químico": "laboratório", "farmacêutico": "saúde",
+        "nutricionista": "saúde", "fisioterapeuta": "saúde", "dermatologista": "consultório", "delegado": "lei",
+        "promotor": "lei", "árbitro": "regras", "salva-vidas": "resgate", "diplomata": "viagem",
+        "prefeito": "decisão", "empresário": "decisão", "youtuber": "fama", "modelo": "fama",
+        "apresentador": "fama", "dublador": "voz", "radialista": "voz", "tradutor": "idioma",
+        "designer": "criação", "estilista": "criação", "publicitário": "criação", "manicure": "beleza",
+        "maquiador": "beleza", "gari": "limpeza", "babá": "cuidado", "cuidador": "paciência",
+        "DJ": "noite", "vigilante noturno": "noite"
     }
 }

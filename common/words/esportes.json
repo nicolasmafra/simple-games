@@ -1,5 +1,14 @@
 {
     "Esportes": {
-
+        "futsal": "equipe", "rúgbi": "equipe", "hóquei": "equipe", "polo aquático": "água",
+        "canoagem": "água", "squash": "raquete", "badminton": "raquete", "frescobol": "praia",
+        "futevôlei": "praia", "vôlei de praia": "verão", "jiu-jítsu": "luta", "taekwondo": "luta",
+        "MMA": "luta", "sumô": "tradição", "arco e flecha": "precisão", "tiro esportivo": "precisão",
+        "sinuca": "precisão", "dardos": "precisão", "Fórmula 1": "velocidade", "kart": "velocidade",
+        "motocross": "velocidade", "bobsled": "frio", "esqui": "frio", "snowboard": "frio",
+        "triatlo": "resistência", "marcha atlética": "resistência", "salto com vara": "altura", "salto em altura": "desafio",
+        "paraquedismo": "altura", "levantamento de peso": "força", "cabo de guerra": "força", "damas": "estratégia",
+        "pôquer": "estratégia", "truco": "amizade", "amarelinha": "infância", "pega-pega": "infância",
+        "esconde-esconde": "infância"
     }
 }

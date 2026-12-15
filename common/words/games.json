@@ -1,5 +1,13 @@
 {
     "Games": {
-
+        "Super Mario": "clássico", "Sonic": "velocidade", "Tetris": "encaixe", "Pac-Man": "perseguição",
+        "Minecraft": "construção", "The Sims": "construção", "Roblox": "criança", "Fortnite": "sobrevivência",
+        "Free Fire": "sobrevivência", "Resident Evil": "susto", "GTA": "cidade", "SimCity": "cidade",
+        "Need for Speed": "corrida", "Mario Kart": "corrida", "FIFA": "competição", "Counter-Strike": "competição",
+        "League of Legends": "equipe", "Among Us": "desconfiança", "Candy Crush": "vício", "Angry Birds": "celular",
+        "Subway Surfers": "fuga", "Street Fighter": "luta", "Mortal Kombat": "luta", "The Legend of Zelda": "aventura",
+        "God of War": "batalha", "Call of Duty": "batalha", "Tomb Raider": "aventura", "Donkey Kong": "macaco",
+        "Just Dance": "festa", "Guitar Hero": "música", "Wii Sports": "família", "Paciência": "passatempo",
+        "Campo Minado": "passatempo", "Pokémon GO": "passeio"
     }
 }

@@ -1,5 +1,13 @@
 {
     "Marcas": {
-
+        "Coca-Cola": "refresco", "Guaraná Antarctica": "refresco", "McDonald's": "lanche", "Burger King": "lanche",
+        "Nestlé": "doce", "Lacta": "presente", "O Boticário": "presente", "Natura": "beleza",
+        "Havaianas": "verão", "Kibon": "verão", "Nike": "esporte", "Adidas": "esporte",
+        "Apple": "tecnologia", "Samsung": "tecnologia", "Microsoft": "tecnologia", "Google": "pesquisa",
+        "YouTube": "entretenimento", "Netflix": "entretenimento", "WhatsApp": "conversa", "Instagram": "foto",
+        "Ferrari": "luxo", "Rolex": "luxo", "Volkswagen": "estrada", "Fiat": "estrada",
+        "Honda": "estrada", "Petrobras": "combustível", "Correios": "entrega", "Mercado Livre": "entrega",
+        "iFood": "entrega", "Bombril": "limpeza", "OMO": "limpeza", "Lego": "criança",
+        "Barbie": "criança", "Bic": "escola", "Faber-Castell": "escola", "Casas Bahia": "compras"
     }
 }

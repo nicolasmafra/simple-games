@@ -1,11 +1,19 @@
 {
     "Esporte": {
-        "Marta Vieira": "recorde"
+        "Pelé": "recorde", "Ayrton Senna": "ídolo", "Neymar": "polêmica", "Marta Vieira": "recorde",
+        "Ronaldo Fenômeno": "superação", "Messi": "talento", "Cristiano Ronaldo": "disciplina", "Usain Bolt": "recorde",
+        "Michael Jordan": "talento", "Mike Tyson": "polêmica", "Gustavo Kuerten": "carisma"
     },
     "Ciência e história": {
-
+        "Albert Einstein": "gênio", "Isaac Newton": "descoberta", "Santos Dumont": "invenção", "Thomas Edison": "invenção",
+        "Leonardo da Vinci": "gênio", "Charles Darwin": "descoberta", "Pedro Álvares Cabral": "descoberta", "Cristóvão Colombo": "viagem",
+        "Dom Pedro I": "independência", "Tiradentes": "independência", "Cleópatra": "poder", "Napoleão": "poder",
+        "Júlio César": "traição", "Gandhi": "paz", "Nelson Mandela": "paz"
     },
     "Arte e TV": {
-
+        "Silvio Santos": "televisão", "Xuxa": "infância", "Faustão": "domingo", "Chacrina": "televisão",
+        "Charlie Chaplin": "humor", "Ariano Suassuna": "humor", "Machado de Assis": "literatura", "William Shakespeare": "literatura",
+        "Monteiro Lobato": "infância", "Walt Disney": "imaginação", "Pablo Picasso": "pintura", "Fernanda Montenegro": "talento",
+        "Marilyn Monroe": "beleza"
     }
 }
