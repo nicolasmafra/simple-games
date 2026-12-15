@@ -1,0 +1,19 @@
+# simple-games
+
+## Structure
+- Static site, no build step. The impostor game lives in `impostor/index.html` (jQuery + Bootstrap from CDN).
+- Word packs: `common/words/<id>.json` (`category -> list`), registered in `PACKS` in `impostor/index.html`.
+
+## Conventions
+- UI text in Portuguese (pt-BR); code identifiers in English.
+- Commit messages in Portuguese, e.g. `feat(impostor): ...`.
+- Preserve data already saved in `localStorage` (migrate if the format changes).
+
+## Workflow
+- After a code change, open a PR against `main` without asking for confirmation.
+- Testing is optional: open the PR first, then ask the user before running any tests.
+- `gh pr create` fails in Claude sessions (GraphQL is blocked); use `gh api repos/nicolasmafra/simple-games/pulls`.
+
+## Testing (only if the user agrees)
+- There is no test suite. Use Playwright against a local HTTP server (`fetch` does not work over `file://`).
+- If the CDN is blocked, install the same jquery/bootstrap versions via npm outside the repo and intercept the requests.
