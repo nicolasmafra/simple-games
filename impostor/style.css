@@ -72,6 +72,17 @@
     --bs-btn-active-border-color: var(--bs-border-color);
     --bs-btn-disabled-border-color: var(--bs-border-color);
 }
+/* vermelho da paleta, legível nos dois temas */
+.btn-outline-danger {
+    --bs-btn-color: rgb(var(--bs-danger-rgb));
+    --bs-btn-border-color: rgb(var(--bs-danger-rgb));
+    --bs-btn-hover-bg: rgb(var(--bs-danger-rgb));
+    --bs-btn-hover-border-color: rgb(var(--bs-danger-rgb));
+    --bs-btn-hover-color: var(--bs-body-bg);
+    --bs-btn-active-bg: rgb(var(--bs-danger-rgb));
+    --bs-btn-active-border-color: rgb(var(--bs-danger-rgb));
+    --bs-btn-active-color: var(--bs-body-bg);
+}
 .form-control:focus, .form-check-input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 .25rem rgba(var(--accent-rgb), .35);
@@ -84,6 +95,19 @@
 main {
     max-width: 480px;
     margin: 0 auto;
+}
+/* telas com rodapé: ocupam a altura toda (descontado o p-3 do body) */
+.screen-fill {
+    min-height: calc(100dvh - 2rem);
+}
+/* ação principal ao alcance do polegar; a margem negativa leva o fundo até a borda */
+.action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-bottom: -1rem;
+    padding: 1rem 0;
+    background: var(--bs-body-bg);
 }
 /* sem delay de double-tap em botões e links */
 html {

@@ -19,6 +19,7 @@ function start() {
         save();
     });
     syncCustomWords();
+    syncHome();
     $('#revealCard')
         .on('pointerdown', function (event) {
             event.preventDefault();
@@ -37,7 +38,21 @@ function start() {
     $(document).on('visibilitychange', hideSecret);
 }
 
+function plural(count, one, many) {
+    return `${count} ${count === 1 ? one : many}`;
+}
+
+// subtítulos dos botões da home
+function syncHome() {
+    let impostorCount = parseInt($('[name="impostorCount"]').val()) || 0;
+    $('#playersSummary').text(`${plural(players.length, 'jogador', 'jogadores')} · ${plural(impostorCount, 'impostor', 'impostores')}`);
+    $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(customWords().length, 'personalizada', 'personalizadas')}`);
+}
+
 function showScreen(name) {
+    if (name === 'home') {
+        syncHome();
+    }
     $('.screen').hide();
     $('#screen_' + name).show();
 }
@@ -55,6 +70,8 @@ function addPlayer(event) {
 
     syncPlayerList();
     save();
+    // o rodapé fixo cobriria o nome recém-adicionado
+    window.scrollTo(0, document.body.scrollHeight);
 }
 
 function confirmRemovePlayer(dom) {
@@ -86,7 +103,8 @@ function addWord(event) {
     let word = wordElement.val().trim();
     let hint = hintElement.val().trim();
     if (!word || !hint) {
-        showModal("Informe a palavra e a palavra dica");
+        // o botão é fixo: o foco leva até o campo que falta, mesmo fora da tela
+        (word ? hintElement : wordElement).trigger('focus');
         return;
     }
     words.push({ word, hint });
@@ -141,7 +159,7 @@ function renderPackList() {
 
 function syncCustomWords() {
     $('#useCustomWords').prop('checked', useCustomWords);
-    $('#customWords').toggle(useCustomWords);
+    $('#customWords, #addWordBar').toggle(useCustomWords);
 }
 
 function customWords() {
