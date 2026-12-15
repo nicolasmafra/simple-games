@@ -11,6 +11,15 @@
             .template {
                 display: none;
             }
+            /* mobile first: coluna única; em telas largas continua estreita e centralizada */
+            main {
+                max-width: 480px;
+                margin: 0 auto;
+            }
+            /* alvo de toque confortável em itens de lista */
+            .list-group-item {
+                min-height: 3.25rem;
+            }
         </style>
     </head>
     <body onload="start()" class="p-3">
@@ -24,66 +33,53 @@
                 </div>
             </div>
             <form id="screen_players" class="screen" style="display:none">
-                <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
+                <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
                 <div class="form-floating mb-3">
-                    <input name="impostorCount" type="number" class="form-control" placeholder="anything" value="1" />
-                    <label for="impostorCount" class="form-label">Quantos impostores?</label>
+                    <input id="impostorCount" name="impostorCount" type="number" min="1" inputmode="numeric" class="form-control" placeholder="anything" value="1" />
+                    <label for="impostorCount">Quantos impostores?</label>
                 </div>
-                <div class="form-floating">
-                    <input name="newPlayer" class="form-control mb-3" placeholder="anything" />
-                    <label for="newPlayer" class="form-label">Nome do jogador</label>
+                <div class="form-floating mb-3">
+                    <input id="newPlayer" name="newPlayer" class="form-control" placeholder="anything" autocomplete="off" />
+                    <label for="newPlayer">Nome do jogador</label>
                 </div>
-                <input type="submit" class="btn btn-secondary mb-3" value="Adicionar jogador">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Jogador</th>
-                            <th scope="col"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="playerList">
-                        <tr class="empty">
-                            <td>Nenhum jogador adicionado.</td>
-                            <td></td>
-                        </tr>
-                        <tr class="template">
-                            <td class="content">
-                            </td>
-                            <td>
-                                <input type="button" class="btn btn-danger" value="Remover" onclick="removePlayer(this.parentNode.parentNode)" />
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <button type="submit" class="btn btn-secondary btn-lg w-100 mb-3">Adicionar jogador</button>
+                <ul class="list-group" id="playerList">
+                    <li class="list-group-item text-body-secondary empty">Nenhum jogador adicionado.</li>
+                    <li class="list-group-item d-flex align-items-center gap-2 template">
+                        <span class="content flex-grow-1 text-break"></span>
+                        <button type="button" class="btn btn-danger" onclick="removePlayer(this.parentNode)">Remover</button>
+                    </li>
+                </ul>
             </form>
             <form id="screen_words" class="screen" style="display:none">
-                <button type="button" class="btn btn-outline-secondary mb-3" onclick="showScreen('home')">&larr; Voltar</button>
+                <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
                 <fieldset class="mb-3">
                     <legend class="fs-6">Pacotes de palavras:</legend>
-                    <div id="packList"></div>
+                    <div id="packList" class="list-group"></div>
                 </fieldset>
-                <div class="form-check mb-3">
-                    <input type="checkbox" class="form-check-input" id="useCustomWords">
-                    <label class="form-check-label" for="useCustomWords">Palavras personalizadas (<span id="wordCounter">0</span>)</label>
+                <div class="list-group mb-3">
+                    <label class="list-group-item d-flex align-items-center gap-3 py-3">
+                        <input type="checkbox" class="form-check-input m-0" id="useCustomWords">
+                        <span>Palavras personalizadas (<span id="wordCounter">0</span>)</span>
+                    </label>
                 </div>
                 <div id="customWords">
-                    <div class="form-floating">
-                        <input name="newWord" class="form-control mb-3" placeholder="anything"  />
+                    <div class="form-floating mb-3">
+                        <input id="newWord" name="newWord" class="form-control" placeholder="anything" autocomplete="off" />
                         <label for="newWord">Nova palavra</label>
                     </div>
-                    <div class="form-floating">
-                        <input name="newHint" class="form-control mb-3" placeholder="anything" />
+                    <div class="form-floating mb-3">
+                        <input id="newHint" name="newHint" class="form-control" placeholder="anything" autocomplete="off" />
                         <label for="newHint">Palavra dica</label>
                     </div>
-                    <input type="submit" class="btn btn-secondary" value="Adicionar palavra">
+                    <button type="submit" class="btn btn-secondary btn-lg w-100">Adicionar palavra</button>
                 </div>
             </form>
             <div id="screen_match" class="screen" style="display:none">
-                <button type="button" class="btn btn-outline-secondary mb-3" onclick="confirmLeave()">&larr; Voltar</button>
-                <div id="result">
-                </div>
-                <button type="button" class="btn btn-primary w-100 mt-4" onclick="confirmRestart()">Reiniciar</button>
-                <input type="button" id="result_template" class="btn btn-secondary form-control mt-3" style="display:none" />
+                <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="confirmLeave()">&larr; Voltar</button>
+                <div id="result" class="d-grid gap-3"></div>
+                <button type="button" class="btn btn-primary btn-lg w-100 mt-4" onclick="confirmRestart()">Reiniciar</button>
+                <input type="button" id="result_template" class="btn btn-secondary btn-lg w-100" style="display:none" />
             </div>
         </main>
         <!-- Modal -->
@@ -92,9 +88,9 @@
                 <div class="modal-content">
                     <div class="modal-body text-center">
                     </div>
-                    <div class="modal-footer">
-                      <button type="button" id="modalCancel" class="btn btn-secondary btn-lg" data-bs-dismiss="modal"></button>
-                      <button type="button" id="modalOk" class="btn btn-primary btn-lg">OK</button>
+                    <div class="modal-footer flex-column-reverse align-items-stretch">
+                      <button type="button" id="modalCancel" class="btn btn-secondary btn-lg w-100 m-0" data-bs-dismiss="modal"></button>
+                      <button type="button" id="modalOk" class="btn btn-primary btn-lg w-100 m-0">OK</button>
                     </div>
                 </div>
             </div>
@@ -197,7 +193,7 @@
 
             function renderPackList() {
                 Object.entries(PACKS).forEach(([id, name]) => {
-                    let checkbox = $('<input type="checkbox" class="form-check-input">')
+                    let checkbox = $('<input type="checkbox" class="form-check-input m-0">')
                         .attr('id', `pack_${id}`)
                         .prop('checked', selectedPacks.includes(id))
                         .on('change', function () {
@@ -208,10 +204,11 @@
                             save();
                             loadSelectedPacks();
                         });
-                    let label = $('<label class="form-check-label">')
-                        .attr('for', `pack_${id}`)
-                        .text(name);
-                    $('<div class="form-check">').append(checkbox, label).appendTo('#packList');
+                    let text = $('<span>').text(name);
+                    // o label envolve tudo: a linha inteira é o alvo de toque
+                    $('<label class="list-group-item d-flex align-items-center gap-3 py-3">')
+                        .append(checkbox, text)
+                        .appendTo('#packList');
                 });
             }
 
@@ -258,7 +255,7 @@
 
             function syncPlayerList() {
                 let container = $('#playerList');
-                container.find('tr.item').remove();
+                container.find('li.item').remove();
                 if (players.length == 0) {
                     container.find('.empty').show();
                 } else {
