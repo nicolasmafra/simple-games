@@ -78,6 +78,10 @@
                         <input name="newWord" class="form-control mb-3" placeholder="anything"  />
                         <label for="newWord">Nova palavra</label>
                     </div>
+                    <div class="form-floating">
+                        <input name="newHint" class="form-control mb-3" placeholder="anything" />
+                        <label for="newHint">Palavra dica</label>
+                    </div>
                     <input type="submit" class="btn btn-secondary" value="Adicionar palavra">
                 </div>
             </form>
@@ -164,13 +168,17 @@
             function addWord(event) {
                 event.preventDefault();
 
-                let element = $('[name="newWord"]');
-                let newWord = element.val();
-                if (!newWord) {
+                let wordElement = $('[name="newWord"]');
+                let hintElement = $('[name="newHint"]');
+                let word = wordElement.val().trim();
+                let hint = hintElement.val().trim();
+                if (!word || !hint) {
+                    showModal("Informe a palavra e a palavra dica");
                     return;
                 }
-                words.push(newWord);
-                element.val('');
+                words.push({ word, hint });
+                wordElement.val('').trigger('focus');
+                hintElement.val('');
                 syncWordCounter();
                 save();
             }
@@ -244,7 +252,7 @@
                     let prefix = selectedPacks.length > 1 ? `${PACKS[pack]}: ` : '';
                     let label = $('<label class="form-check-label">')
                         .attr('for', `category_${i}`)
-                        .text(`${prefix}${name} (${list.length})`);
+                        .text(`${prefix}${name} (${Object.keys(list).length})`);
                     $('<div class="form-check">').append(checkbox, label).appendTo('#categoryList');
                 });
             }
@@ -258,13 +266,15 @@
                 return useCustomWords ? words : [];
             }
 
-            // Palavra das categorias marcadas, sem repetir até esgotar o conjunto
+            // Palavras ({ word, hint }) das categorias marcadas, sem repetir até esgotar o conjunto
             function baseWords() {
                 let checked = categories().filter(c => !uncheckedCategories.includes(c.key));
-                let selected = [...new Set(checked.flatMap(c => c.list))];
-                let unused = selected.filter(w => !usedWords.includes(w));
+                // o Map elimina palavras repetidas entre categorias
+                let selected = [...new Map(checked.flatMap(c => Object.entries(c.list)))]
+                    .map(([word, hint]) => ({ word, hint }));
+                let unused = selected.filter(e => !usedWords.includes(e.word));
                 if (unused.length == 0) {
-                    usedWords = usedWords.filter(w => !selected.includes(w));
+                    usedWords = usedWords.filter(w => !selected.some(e => e.word === w));
                     return selected;
                 }
                 return unused;
@@ -272,14 +282,14 @@
 
             function drawWord() {
                 let custom = customWords();
-                let base = baseWords().filter(w => !custom.includes(w));
-                let word = draw([...custom, ...base]);
-                let index = custom.indexOf(word);
+                let base = baseWords().filter(e => !custom.some(c => c.word === e.word));
+                let entry = draw([...custom, ...base]);
+                let index = custom.indexOf(entry);
                 if (index >= 0) {
                     words.splice(index, 1);
                 }
-                usedWords.push(word);
-                return word;
+                usedWords.push(entry.word);
+                return entry;
             }
 
             function syncWordCounter() {
@@ -316,7 +326,9 @@
             function load() {
                 let savedWords = localStorage.getItem("words");
                 if (savedWords) {
-                    words = JSON.parse(savedWords);
+                    // palavras salvas antes das dicas são strings: ficam sem dica
+                    words = JSON.parse(savedWords)
+                        .map(w => typeof w === 'string' ? { word: w, hint: '' } : w);
                     syncWordCounter();
                 }
                 let impostorCount = localStorage.getItem("impostorCount");
@@ -361,7 +373,8 @@
 
                 let impostors = drawMany([...players], impostorCount);
 
-                let word = drawWord();
+                let { word, hint } = drawWord();
+                let hintText = hint ? `<br /><br />A palavra dica é:<br /><br /><b>${hint}</b>` : '';
 
                 players.forEach(player => {
                     let isImpostor = impostors.includes(player);
@@ -370,9 +383,9 @@
                     resultItem.show();
                     resultItem.val(player);
                     if (isImpostor) {
-                        resultItem.on('click', () => showModal(`${player}, você é o <b>impostor</b>!`));
+                        resultItem.on('click', () => showModal(`${player}, você é o <b>impostor</b>!${hintText}`));
                     } else {
-                        resultItem.on('click', () => showModal(`${player}, a palavra é:<br /><br /><b>${word}<b>`));
+                        resultItem.on('click', () => showModal(`${player}, a palavra é:<br /><br /><b>${word}</b>`));
                     }
                     resultContainer.append(resultItem);
                 });

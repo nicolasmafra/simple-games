@@ -2,7 +2,7 @@
 
 ## Structure
 - Static site, no build step. The impostor game lives in `impostor/index.html` (jQuery + Bootstrap from CDN).
-- Word packs: `common/words/<id>.json` (`category -> list`), registered in `PACKS` in `impostor/index.html`.
+- Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/index.html`.
 
 ## Conventions
 - UI text in Portuguese (pt-BR); code identifiers in English.
