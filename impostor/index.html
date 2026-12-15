@@ -17,6 +17,25 @@
                 max-width: 480px;
                 margin: 0 auto;
             }
+            /* sem delay de double-tap em botões e links */
+            html {
+                touch-action: manipulation;
+            }
+            /* feedback imediato ao toque */
+            .btn, .list-group-item-action, label.list-group-item {
+                transition: transform .08s ease-out;
+            }
+            .btn:not(:disabled):active, .list-group-item-action:active, label.list-group-item:active {
+                transform: scale(.98);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .btn, .list-group-item-action, label.list-group-item {
+                    transition: none;
+                }
+                .btn:not(:disabled):active, .list-group-item-action:active, label.list-group-item:active {
+                    transform: none;
+                }
+            }
             /* alvo de toque confortável em itens de lista */
             .list-group-item {
                 min-height: 3.25rem;
