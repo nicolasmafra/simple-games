@@ -319,6 +319,8 @@ async function drawMatch() {
     let impostors = debugImpostor ? [debugImpostor] : drawMany([...players], impostorCount);
 
     let { word, hint } = drawWord();
+    // o CSS dimensiona a fonte pelo maior trecho sem quebra da palavra
+    let wordLength = Math.max(...word.split(/[\s-]+/).map(part => part.length));
     let hintText = hint ? `<div class="mt-4">A palavra dica é:<div class="display-6 fw-bold">${hint}</div></div>` : '';
 
     // rotação cíclica: mantém a ordem da roda, mas varia quem começa
@@ -333,7 +335,7 @@ async function drawMatch() {
         resultItem.val(player);
         let secretHtml = isImpostor
             ? `<div class="fs-4">Você é o <b class="role-impostor">impostor</b>!</div>${hintText}`
-            : `<div class="fs-4">Você é <b class="role-civil">civil</b>.</div><div class="mt-4">A palavra secreta é:<div class="display-4 fw-bold">${word}</div></div>`;
+            : `<div class="fs-4">Você é <b class="role-civil">civil</b>.</div><div class="mt-4">A palavra secreta é:<div class="secret-word" style="--len: ${wordLength}">${word}</div></div>`;
         resultItem.on('click', () => openReveal(player, secretHtml, resultItem));
         resultContainer.append(resultItem);
     });
