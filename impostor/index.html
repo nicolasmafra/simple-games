@@ -36,6 +36,14 @@
                     transform: none;
                 }
             }
+            /* cartão de revelação: segurar para ver, sem seleção de texto nem menu de contexto */
+            #revealCard {
+                min-height: 55vh;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
+                touch-action: none;
+            }
             /* alvo de toque confortável em itens de lista */
             .list-group-item {
                 min-height: 3.25rem;
@@ -95,6 +103,17 @@
                     <button type="submit" class="btn btn-secondary btn-lg w-100">Adicionar palavra</button>
                 </div>
             </form>
+            <div id="screen_reveal" class="screen" style="display:none">
+                <!-- d-flex usa !important: fica num filho para não anular o hide() do .screen -->
+                <div class="d-flex flex-column gap-3" style="min-height: calc(100dvh - 2rem)">
+                    <h1 id="revealPlayer" class="fs-3 text-center text-break m-0"></h1>
+                    <button type="button" id="revealCard" class="btn btn-secondary btn-lg w-100 flex-grow-1 d-flex align-items-center justify-content-center">
+                        <span id="revealPrompt">Segure para ver<br /><small>Solte para esconder</small></span>
+                        <span id="revealSecret" class="text-break" style="display:none"></span>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-lg w-100" onclick="closeReveal()">Pronto</button>
+                </div>
+            </div>
             <div id="screen_match" class="screen" style="display:none">
                 <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="confirmLeave()">&larr; Voltar</button>
                 <div id="result" class="d-grid gap-3"></div>
@@ -140,6 +159,22 @@
                     save();
                 });
                 syncCustomWords();
+                $('#revealCard')
+                    .on('pointerdown', function (event) {
+                        event.preventDefault();
+                        showSecret();
+                    })
+                    .on('pointerup pointercancel pointerleave', hideSecret)
+                    .on('contextmenu', event => event.preventDefault())
+                    .on('keydown', function (event) {
+                        if (event.key === ' ' || event.key === 'Enter') {
+                            event.preventDefault();
+                            showSecret();
+                        }
+                    })
+                    .on('keyup blur', hideSecret);
+                // se o app sair de foco, o segredo não pode ficar na tela
+                $(document).on('visibilitychange', hideSecret);
             }
 
             function showScreen(name) {
@@ -349,12 +384,41 @@
                 showModal("Tem certeza que deseja reiniciar?", { okText: "Reiniciar", cancelText: "Manter", onOk: startMatch });
             }
 
-            function confirmReveal(player, secretHtml) {
-                showModal(`${player}, clique no botão para ver sua palavra.`, {
-                    okText: "Ver",
-                    cancelText: "Fechar",
-                    onOk: () => showModal(secretHtml)
-                });
+            let reveal = null;
+
+            // Abre o cartão do jogador; o segredo só aparece enquanto o dedo estiver pressionado
+            function openReveal(player, html, isImpostor, item) {
+                reveal = { player, html, isImpostor, item, seen: false };
+                $('#revealPlayer').text(player);
+                hideSecret();
+                showScreen('reveal');
+            }
+
+            function showSecret() {
+                if (!reveal) {
+                    return;
+                }
+                reveal.seen = true;
+                $('#revealCard')
+                    .removeClass('btn-secondary')
+                    .addClass(reveal.isImpostor ? 'btn-danger' : 'btn-primary');
+                $('#revealPrompt').hide();
+                $('#revealSecret').html(reveal.html).show();
+            }
+
+            function hideSecret() {
+                $('#revealCard').removeClass('btn-danger btn-primary').addClass('btn-secondary');
+                $('#revealSecret').hide().empty();
+                $('#revealPrompt').show();
+            }
+
+            function closeReveal() {
+                hideSecret();
+                if (reveal && reveal.seen) {
+                    reveal.item.addClass('opacity-50').val(`✓ ${reveal.player}`);
+                }
+                reveal = null;
+                showScreen('match');
             }
 
             async function startMatch(button) {
@@ -397,7 +461,7 @@
                 let impostors = debugImpostor ? [debugImpostor] : drawMany([...players], impostorCount);
 
                 let { word, hint } = drawWord();
-                let hintText = hint ? `<br /><br />A palavra dica é:<br /><br /><b>${hint}</b>` : '';
+                let hintText = hint ? `<div class="mt-4">A palavra dica é:<div class="display-6 fw-bold">${hint}</div></div>` : '';
 
                 // rotação cíclica: mantém a ordem da roda, mas varia quem começa
                 let offset = Math.floor(Math.random() * players.length);
@@ -410,9 +474,9 @@
                     resultItem.show();
                     resultItem.val(player);
                     let secretHtml = isImpostor
-                        ? `${player}, você é o <b>impostor</b>!${hintText}`
-                        : `${player}, a palavra é:<br /><br /><b>${word}</b>`;
-                    resultItem.on('click', () => confirmReveal(player, secretHtml));
+                        ? `<div class="fs-4">Você é o <b>impostor</b>!</div>${hintText}`
+                        : `<div>A palavra é:</div><div class="display-4 fw-bold">${word}</div>`;
+                    resultItem.on('click', () => openReveal(player, secretHtml, isImpostor, resultItem));
                     resultContainer.append(resultItem);
                 });
                 syncWordCounter();
