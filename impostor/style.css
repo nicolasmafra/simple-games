@@ -2,6 +2,84 @@
     /* !important: utilitários do Bootstrap (d-flex) também usam !important */
     display: none !important;
 }
+/* paleta: accent = grupo, vermelho = impostor. Sobrescreve as variáveis do Bootstrap, sem Sass */
+:root {
+    --accent: #6741d9;
+    --accent-pressed: #5433b8;
+    --accent-rgb: 103, 65, 217;
+    /* cores dos papéis sobre o cartão preto (iguais nos dois temas) */
+    --role-civil: #a78bfa;
+    --role-impostor: #ff5c5c;
+}
+:root[data-bs-theme="light"] {
+    --bs-body-bg: #faf8f5;
+    --bs-body-bg-rgb: 250, 248, 245;
+    --bs-body-color: #1d1b26;
+    --bs-body-color-rgb: 29, 27, 38;
+    --bs-secondary-color: #5f5b6e;
+    --bs-secondary-bg: #e9e5f0;
+    --bs-tertiary-bg: #f1eef5;
+    --bs-border-color: #d8d3e0;
+    --bs-danger-rgb: 198, 40, 40;
+    --neutral: #e9e5f0;
+    --neutral-pressed: #dbd5e6;
+}
+:root[data-bs-theme="dark"] {
+    --bs-body-bg: #14121c;
+    --bs-body-bg-rgb: 20, 18, 28;
+    --bs-body-color: #ecebf3;
+    --bs-body-color-rgb: 236, 235, 243;
+    --bs-secondary-color: #a9a5b8;
+    --bs-secondary-bg: #2c2839;
+    --bs-tertiary-bg: #1f1c2a;
+    --bs-border-color: #3b364b;
+    --bs-danger-rgb: 255, 92, 92;
+    --neutral: #2c2839;
+    --neutral-pressed: #3b364b;
+}
+/* o Bootstrap fixa as cores de cada variante de botão: --bs-primary não as altera */
+.btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent-pressed);
+    --bs-btn-hover-border-color: var(--accent-pressed);
+    --bs-btn-active-bg: var(--accent-pressed);
+    --bs-btn-active-border-color: var(--accent-pressed);
+    --bs-btn-disabled-bg: var(--accent);
+    --bs-btn-disabled-border-color: var(--accent);
+    --bs-btn-focus-shadow-rgb: var(--accent-rgb);
+}
+.btn-secondary, .btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-bg: var(--neutral-pressed);
+    --bs-btn-active-color: var(--bs-body-color);
+    --bs-btn-active-bg: var(--neutral-pressed);
+    --bs-btn-disabled-color: var(--bs-body-color);
+    --bs-btn-focus-shadow-rgb: var(--accent-rgb);
+}
+.btn-secondary {
+    --bs-btn-bg: var(--neutral);
+    --bs-btn-border-color: var(--neutral);
+    --bs-btn-hover-border-color: var(--neutral-pressed);
+    --bs-btn-active-border-color: var(--neutral-pressed);
+    --bs-btn-disabled-bg: var(--neutral);
+    --bs-btn-disabled-border-color: var(--neutral);
+}
+.btn-outline-secondary {
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-border-color: var(--bs-border-color);
+    --bs-btn-active-border-color: var(--bs-border-color);
+    --bs-btn-disabled-border-color: var(--bs-border-color);
+}
+.form-control:focus, .form-check-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 .25rem rgba(var(--accent-rgb), .35);
+}
+.form-check-input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
 /* mobile first: coluna única; em telas largas continua estreita e centralizada */
 main {
     max-width: 480px;
@@ -63,10 +141,10 @@ html {
 }
 /* só a palavra do papel é colorida no cartão */
 .role-impostor {
-    color: #b71c1c;
+    color: var(--role-impostor);
 }
 .role-civil {
-    color: #0d6efd;
+    color: var(--role-civil);
 }
 /* alvo de toque confortável em itens de lista */
 .list-group-item {
