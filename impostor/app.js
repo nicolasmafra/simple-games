@@ -261,9 +261,11 @@ function showSecret() {
     reveal.seen = true;
     $('#revealPrompt').hide();
     $('#revealSecret').html(reveal.html).show();
+    $('#revealCard').addClass('revealed');
 }
 
 function hideSecret() {
+    $('#revealCard').removeClass('revealed');
     $('#revealSecret').hide().empty();
     $('#revealPrompt').show();
 }
