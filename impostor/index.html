@@ -338,7 +338,9 @@
                     return false;
                 }
 
-                let impostors = drawMany([...players], impostorCount);
+                // debug: um jogador chamado "impostor" é sempre o único impostor
+                let debugImpostor = players.find(p => p.trim().toLowerCase() === 'impostor');
+                let impostors = debugImpostor ? [debugImpostor] : drawMany([...players], impostorCount);
 
                 let { word, hint } = drawWord();
                 let hintText = hint ? `<br /><br />A palavra dica é:<br /><br /><b>${hint}</b>` : '';
