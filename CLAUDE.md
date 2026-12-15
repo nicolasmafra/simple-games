@@ -3,6 +3,7 @@
 ## Structure
 - Static site, no build step. The impostor game lives in `impostor/index.html` (jQuery + Bootstrap from CDN).
 - Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/index.html`.
+- Hints are one broad, everyday association, never more specific or rarer than the word itself (e.g. `cruz` → `sofrimento`, not `madeiro`), and must not give the word away.
 
 ## Conventions
 - UI text in Portuguese (pt-BR); code identifiers in English.
