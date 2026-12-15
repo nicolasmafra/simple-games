@@ -1,14 +1,12 @@
 # simple-games
 
 ## Structure
-- Static site, no build step. The impostor game lives in `impostor/index.html` (jQuery + Bootstrap from CDN).
-- Map of `impostor/index.html` (single file: `Grep` these identifiers and `Read` only that range, not the whole file):
-  - reveal card: CSS `#revealCard`, `.role-impostor`, `.role-civil`; JS `openReveal`, `showSecret`, `hideSecret`, `closeReveal`
-  - match: `startMatch`, `drawMatch`, `drawWord`, `baseWords`
-  - packs: `PACKS`, `loadPack`, `loadSelectedPacks`
-  - persistence (`localStorage`): `save`, `load`
-  - dialogs: `showModal`, `hideModal`
-- Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/index.html`.
+- Static site, no build step. The impostor game lives in `impostor/`: `index.html` (markup), `style.css` and `app.js` (jQuery + Bootstrap from CDN).
+- Where things are in `impostor/` (`Grep` these identifiers and `Read` only that range, not the whole file):
+  - `index.html`: markup only (screens `#screen_home|players|words|reveal|match`, modal)
+  - `style.css`: `#revealCard`, `.role-impostor`, `.role-civil`, `.template`
+  - `app.js`: reveal card `openReveal`, `showSecret`, `hideSecret`, `closeReveal`; match `startMatch`, `drawMatch`, `drawWord`, `baseWords`; packs `PACKS`, `loadPack`, `loadSelectedPacks`; persistence (`localStorage`) `save`, `load`; dialogs `showModal`, `hideModal`
+- Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/app.js`.
 - Hints are one broad, everyday association, never more specific or rarer than the word itself (e.g. `cruz` → `sofrimento`, not `madeiro`), and must not give the word away.
 - When the word is specific (e.g. a film or series title), the hint must favor ambiguity: it should fit many candidates, so the impostor is left torn between several options.
 
