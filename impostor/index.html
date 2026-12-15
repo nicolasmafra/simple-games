@@ -44,13 +44,13 @@
                     <label for="newPlayer">Nome do jogador</label>
                 </div>
                 <button type="submit" class="btn btn-secondary btn-lg w-100 mb-3">Adicionar jogador</button>
-                <ul class="list-group" id="playerList">
-                    <li class="list-group-item text-body-secondary empty">Nenhum jogador adicionado.</li>
-                    <li class="list-group-item d-flex align-items-center gap-2 template">
-                        <span class="content flex-grow-1 text-break"></span>
-                        <button type="button" class="btn btn-danger" onclick="removePlayer(this.parentNode)">Remover</button>
-                    </li>
-                </ul>
+                <div class="list-group" id="playerList">
+                    <div class="list-group-item text-body-secondary empty">Nenhum jogador adicionado.</div>
+                    <button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-2 template" onclick="confirmRemovePlayer(this)">
+                        <span class="content text-break text-start"></span>
+                        <span class="text-danger" aria-label="Remover">&#10005;</span>
+                    </button>
+                </div>
             </form>
             <form id="screen_words" class="screen" style="display:none">
                 <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('home')">&larr; Voltar</button>
@@ -141,6 +141,18 @@
                 
                 syncPlayerList();
                 save();
+            }
+
+            function confirmRemovePlayer(dom) {
+                let player = $(dom).data('player');
+                showModal(`Remover <b>${$('<div>').text(player).html()}</b>?`, {
+                    okText: "Remover",
+                    cancelText: "Manter",
+                    onOk: () => {
+                        removePlayer(dom);
+                        hideModal();
+                    }
+                });
             }
 
             function removePlayer(dom) {
@@ -256,7 +268,7 @@
 
             function syncPlayerList() {
                 let container = $('#playerList');
-                container.find('li.item').remove();
+                container.find('.item').remove();
                 if (players.length == 0) {
                     container.find('.empty').show();
                 } else {
@@ -266,7 +278,7 @@
                     let resultItem = container.find('.template').clone();
                     resultItem.removeClass('template').addClass('item');
                     resultItem.data('player', player);
-                    resultItem.find('.content').html(player);
+                    resultItem.find('.content').text(player);
                     container.append(resultItem);
                 });
             }
