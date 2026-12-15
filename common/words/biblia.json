@@ -1,0 +1,65 @@
+{
+    "Personagens": {
+        "Adão": "jardim", "Eva": "fruto", "Caim": "ciúme", "Abel": "irmão",
+        "Noé": "chuva", "Abraão": "promessa", "Sara": "riso", "Isaque": "filho",
+        "Rebeca": "água", "Esaú": "campo", "Jacó": "escada", "Raquel": "beleza",
+        "José": "sonhos", "Moisés": "deserto", "Arão": "sacerdote", "Miriã": "dança",
+        "Josué": "muralhas", "Calebe": "espia", "Raabe": "janela", "Débora": "liderança",
+        "Gideão": "exército", "Sansão": "cabelo", "Dalila": "segredo", "Rute": "sogra",
+        "Noemi": "viúva", "Boaz": "colheita", "Ana": "pedido", "Samuel": "chamado",
+        "Saul": "ciúme", "Davi": "harpa", "Golias": "gigante", "Jônatas": "amizade",
+        "Salomão": "sabedoria", "Elias": "fogo", "Eliseu": "capa", "Jezabel": "rainha",
+        "Ester": "coragem", "Mardoqueu": "parente", "Jó": "paciência", "Daniel": "leões",
+        "Jonas": "fuga", "Isaías": "profecia", "Jeremias": "lágrimas", "Ezequiel": "ossos",
+        "Neemias": "obra", "Nabucodonosor": "estátua", "Faraó": "pragas", "Maria": "manjedoura",
+        "Jesus": "salvação", "João Batista": "deserto", "Pedro": "galo", "André": "irmão",
+        "Tiago": "pescador", "João": "amado", "Mateus": "impostos", "Tomé": "dúvida",
+        "Judas": "dinheiro", "Paulo": "cartas", "Lucas": "médico", "Marcos": "evangelho",
+        "Timóteo": "jovem", "Barnabé": "companheiro", "Silas": "prisão", "Estêvão": "coragem",
+        "Zaqueu": "baixinho", "Lázaro": "túmulo", "Marta": "trabalho", "Maria Madalena": "ressurreição",
+        "Nicodemos": "noite", "Pilatos": "bacia", "Herodes": "coroa", "Barrabás": "troca",
+        "Caifás": "religião"
+    },
+    "Livros": {
+        "Gênesis": "origem", "Êxodo": "saída", "Levítico": "regras", "Números": "contagem",
+        "Deuteronômio": "lei", "Juízes": "líderes", "Reis": "trono", "Crônicas": "história",
+        "Esdras": "retorno", "Salmos": "música", "Provérbios": "conselho", "Eclesiastes": "tempo",
+        "Cantares": "romance", "Lamentações": "tristeza", "Oseias": "casamento", "Joel": "insetos",
+        "Amós": "justiça", "Obadias": "pequeno", "Miqueias": "cidade", "Naum": "queda",
+        "Habacuque": "fé", "Sofonias": "juízo", "Ageu": "templo", "Zacarias": "visões",
+        "Malaquias": "dízimo", "Atos": "apóstolos", "Romanos": "carta", "Coríntios": "amor",
+        "Gálatas": "liberdade", "Efésios": "proteção", "Filipenses": "alegria", "Colossenses": "grandeza",
+        "Tessalonicenses": "volta", "Tito": "ilha", "Filemom": "escravo", "Hebreus": "fé",
+        "Apocalipse": "revelação"
+    },
+    "Lugares": {
+        "Éden": "paraíso", "Babel": "idiomas", "Egito": "escravidão", "Canaã": "promessa",
+        "Sinai": "montanha", "Jericó": "muro", "Jerusalém": "capital", "Belém": "nascimento",
+        "Nazaré": "infância", "Galileia": "pescadores", "Jordão": "batismo", "Mar Vermelho": "travessia",
+        "Babilônia": "exílio", "Nínive": "arrependimento", "Sodoma": "destruição", "Getsêmani": "oração",
+        "Gólgota": "cruz", "Damasco": "viagem", "Templo": "adoração", "Sinagoga": "ensino",
+        "Céu": "eternidade"
+    },
+    "Objetos e símbolos": {
+        "arca": "animais", "aliança": "pacto", "cajado": "pastor", "funda": "pedra",
+        "maná": "pão", "tábuas": "mandamentos", "sarça": "planta", "altar": "sacrifício",
+        "tabernáculo": "acampamento", "trombeta": "anúncio", "harpa": "música", "lâmpada": "luz",
+        "azeite": "líquido", "cruz": "sofrimento", "coroa de espinhos": "dor", "manjedoura": "nascimento",
+        "pomba": "paz", "cordeiro": "sacrifício", "serpente": "tentação", "oliveira": "ramo",
+        "figueira": "folhas", "videira": "ramos", "mostarda": "semente", "trigo": "campo",
+        "ovelha": "pastor", "camelo": "viagem", "jumento": "montaria", "leão": "cova",
+        "corvo": "alimento", "arco-íris": "promessa", "dilúvio": "chuva", "rede": "pesca",
+        "moeda": "valor", "túmulo": "pedra", "véu": "santuário", "pergaminho": "leitura",
+        "espada": "palavra", "escudo": "fé"
+    },
+    "Temas": {
+        "anjo": "mensageiro", "profeta": "aviso", "apóstolo": "envio", "discípulo": "seguidor",
+        "sacerdote": "oferta", "pastor": "rebanho", "fariseu": "aparência", "publicano": "cobrança",
+        "samaritano": "estrangeiro", "gigante": "altura", "milagre": "impossível", "parábola": "ensino",
+        "oração": "joelhos", "jejum": "fome", "batismo": "água", "páscoa": "libertação",
+        "pentecostes": "festa", "santa ceia": "pão", "mandamento": "obediência", "pecado": "erro",
+        "perdão": "misericórdia", "fé": "confiança", "esperança": "futuro", "amor": "próximo",
+        "graça": "favor", "louvor": "canto", "dízimo": "décimo", "evangelho": "notícia",
+        "ressurreição": "terceiro", "praga": "castigo"
+    }
+}
