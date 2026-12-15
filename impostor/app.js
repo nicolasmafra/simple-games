@@ -1,0 +1,372 @@
+// pacotes disponíveis: cada id corresponde a ../common/words/<id>.json
+const PACKS = { comum: "Comum", biblia: "Bíblia", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas" };
+let loadedPacks = {};
+let selectedPacks = Object.keys(PACKS);
+let words = [];
+let players = [];
+let useCustomWords = true;
+let usedWords = [];
+
+function start() {
+    $('#screen_players').on("submit", addPlayer);
+    $('#screen_words').on("submit", addWord);
+    load();
+    renderPackList();
+    loadSelectedPacks();
+    $('#useCustomWords').on('change', function () {
+        useCustomWords = this.checked;
+        syncCustomWords();
+        save();
+    });
+    syncCustomWords();
+    $('#revealCard')
+        .on('pointerdown', function (event) {
+            event.preventDefault();
+            showSecret();
+        })
+        .on('pointerup pointercancel pointerleave', hideSecret)
+        .on('contextmenu', event => event.preventDefault())
+        .on('keydown', function (event) {
+            if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault();
+                showSecret();
+            }
+        })
+        .on('keyup blur', hideSecret);
+    // se o app sair de foco, o segredo não pode ficar na tela
+    $(document).on('visibilitychange', hideSecret);
+}
+
+function showScreen(name) {
+    $('.screen').hide();
+    $('#screen_' + name).show();
+}
+
+function addPlayer(event) {
+    event.preventDefault();
+
+    let element = $('[name="newPlayer"]');
+    let newPlayer = element.val();
+    element.val('');
+    if (!newPlayer || players.includes(newPlayer)) {
+        return;
+    }
+    players.push(newPlayer);
+
+    syncPlayerList();
+    save();
+}
+
+function confirmRemovePlayer(dom) {
+    let player = $(dom).data('player');
+    showModal(`Remover <b>${$('<div>').text(player).html()}</b>?`, {
+        okText: "Remover",
+        cancelText: "Manter",
+        onOk: () => {
+            removePlayer(dom);
+            hideModal();
+        }
+    });
+}
+
+function removePlayer(dom) {
+    let element = $(dom);
+    let player = element.data('player');
+    let index = players.indexOf(player);
+    players.splice(index, 1);
+    syncPlayerList();
+    save();
+}
+
+function addWord(event) {
+    event.preventDefault();
+
+    let wordElement = $('[name="newWord"]');
+    let hintElement = $('[name="newHint"]');
+    let word = wordElement.val().trim();
+    let hint = hintElement.val().trim();
+    if (!word || !hint) {
+        showModal("Informe a palavra e a palavra dica");
+        return;
+    }
+    words.push({ word, hint });
+    wordElement.val('').trigger('focus');
+    hintElement.val('');
+    syncWordCounter();
+    save();
+}
+
+async function loadPack(id) {
+    if (!loadedPacks[id]) {
+        let response = await fetch(`../common/words/${id}.json`);
+        if (!response.ok) {
+            throw new Error(`Pacote ${id}: HTTP ${response.status}`);
+        }
+        loadedPacks[id] = await response.json();
+    }
+}
+
+// Carrega o que falta dos pacotes marcados; devolve false se algum falhar
+async function loadSelectedPacks() {
+    try {
+        await Promise.all(selectedPacks.map(loadPack));
+        return true;
+    } catch (error) {
+        console.error(error);
+        showModal("Não foi possível carregar as palavras. Verifique a conexão.");
+        return false;
+    }
+}
+
+function renderPackList() {
+    Object.entries(PACKS).forEach(([id, name]) => {
+        let checkbox = $('<input type="checkbox" class="form-check-input m-0">')
+            .attr('id', `pack_${id}`)
+            .prop('checked', selectedPacks.includes(id))
+            .on('change', function () {
+                selectedPacks = selectedPacks.filter(p => p !== id);
+                if (this.checked) {
+                    selectedPacks.push(id);
+                }
+                save();
+                loadSelectedPacks();
+            });
+        let text = $('<span>').text(name);
+        // o label envolve tudo: a linha inteira é o alvo de toque
+        $('<label class="list-group-item d-flex align-items-center gap-3 py-3">')
+            .append(checkbox, text)
+            .appendTo('#packList');
+    });
+}
+
+function syncCustomWords() {
+    $('#useCustomWords').prop('checked', useCustomWords);
+    $('#customWords').toggle(useCustomWords);
+}
+
+function customWords() {
+    return useCustomWords ? words : [];
+}
+
+// Palavras ({ word, hint }) dos pacotes marcados, sem repetir até esgotar o conjunto
+function baseWords() {
+    let lists = selectedPacks
+        .filter(id => loadedPacks[id])
+        .flatMap(id => Object.values(loadedPacks[id]));
+    // o Map elimina palavras repetidas entre listas
+    let selected = [...new Map(lists.flatMap(list => Object.entries(list)))]
+        .map(([word, hint]) => ({ word, hint }));
+    let unused = selected.filter(e => !usedWords.includes(e.word));
+    if (unused.length == 0) {
+        usedWords = usedWords.filter(w => !selected.some(e => e.word === w));
+        return selected;
+    }
+    return unused;
+}
+
+function drawWord() {
+    let custom = customWords();
+    let base = baseWords().filter(e => !custom.some(c => c.word === e.word));
+    let entry = draw([...custom, ...base]);
+    let index = custom.indexOf(entry);
+    if (index >= 0) {
+        words.splice(index, 1);
+    }
+    usedWords.push(entry.word);
+    return entry;
+}
+
+function syncWordCounter() {
+    $("#wordCounter").text(words.length);
+}
+
+function syncPlayerList() {
+    let container = $('#playerList');
+    container.find('.item').remove();
+    if (players.length == 0) {
+        container.find('.empty').show();
+    } else {
+        container.find('.empty').hide();
+    }
+    players.forEach(player => {
+        let resultItem = container.find('.template').clone();
+        resultItem.removeClass('template').addClass('item');
+        resultItem.data('player', player);
+        resultItem.find('.content').text(player);
+        container.append(resultItem);
+    });
+}
+
+function save() {
+    localStorage.setItem("words", JSON.stringify(words));
+    localStorage.setItem("selectedPacks", JSON.stringify(selectedPacks));
+    localStorage.setItem("impostorCount", $('[name="impostorCount"]').val());
+    localStorage.setItem("players", JSON.stringify(players));
+    localStorage.setItem("useCustomWords", JSON.stringify(useCustomWords));
+    localStorage.setItem("usedWords", JSON.stringify(usedWords));
+}
+
+function load() {
+    let savedWords = localStorage.getItem("words");
+    if (savedWords) {
+        // palavras salvas antes das dicas são strings: ficam sem dica
+        words = JSON.parse(savedWords)
+            .map(w => typeof w === 'string' ? { word: w, hint: '' } : w);
+        syncWordCounter();
+    }
+    let impostorCount = localStorage.getItem("impostorCount");
+    if (impostorCount) {
+        $('[name="impostorCount"]').val(impostorCount);
+    }
+    selectedPacks = (JSON.parse(localStorage.getItem("selectedPacks")) || Object.keys(PACKS))
+        .filter(id => id in PACKS);
+    useCustomWords = JSON.parse(localStorage.getItem("useCustomWords")) ?? true;
+    usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
+    let savedPlayers = localStorage.getItem("players");
+    if (savedPlayers) {
+        players = JSON.parse(savedPlayers);
+        syncPlayerList();
+    }
+}
+
+function confirmLeave() {
+    showModal("Tem certeza que deseja voltar?", {
+        okText: "Sair",
+        cancelText: "Ficar",
+        onOk: () => {
+            showScreen('home');
+            hideModal();
+        }
+    });
+}
+
+function confirmRestart() {
+    showModal("Tem certeza que deseja reiniciar?", { okText: "Reiniciar", cancelText: "Manter", onOk: startMatch });
+}
+
+let reveal = null;
+
+// Abre o cartão do jogador; o segredo só aparece enquanto o dedo estiver pressionado
+function openReveal(player, html, item) {
+    reveal = { player, html, item, seen: false };
+    $('#revealPlayer').text(player);
+    hideSecret();
+    showScreen('reveal');
+}
+
+function showSecret() {
+    if (!reveal) {
+        return;
+    }
+    reveal.seen = true;
+    $('#revealPrompt').hide();
+    $('#revealSecret').html(reveal.html).show();
+}
+
+function hideSecret() {
+    $('#revealSecret').hide().empty();
+    $('#revealPrompt').show();
+}
+
+function closeReveal() {
+    hideSecret();
+    if (reveal && reveal.seen) {
+        reveal.item.addClass('opacity-50').val(`✓ ${reveal.player}`);
+    }
+    reveal = null;
+    showScreen('match');
+}
+
+async function startMatch(button) {
+    button.disabled = true;
+    try {
+        if (await drawMatch()) {
+            showScreen('match');
+            showModal("Palavra sorteada!");
+        }
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// Sorteia a partida; devolve false se não for possível
+async function drawMatch() {
+    let resultContainer = $("#result");
+    resultContainer.empty();
+
+    let impostorCount = parseInt($('[name="impostorCount"]').val());
+
+    if (players.length < 2) {
+        showModal("Adicione mais jogadores");
+        return false;
+    }
+    if (impostorCount >= players.length) {
+        showModal("Deve haver menos impostores que jogadores");
+        return false;
+    }
+    if (!await loadSelectedPacks()) {
+        return false;
+    }
+    if (customWords().length == 0 && baseWords().length == 0) {
+        showModal("Antes adicione alguma palavra ou marque um pacote");
+        return false;
+    }
+
+    // debug: um jogador chamado "impostor" é sempre o único impostor
+    let debugImpostor = players.find(p => p.trim().toLowerCase() === 'impostor');
+    let impostors = debugImpostor ? [debugImpostor] : drawMany([...players], impostorCount);
+
+    let { word, hint } = drawWord();
+    let hintText = hint ? `<div class="mt-4">A palavra dica é:<div class="display-6 fw-bold">${hint}</div></div>` : '';
+
+    // rotação cíclica: mantém a ordem da roda, mas varia quem começa
+    let offset = Math.floor(Math.random() * players.length);
+    let rotated = [...players.slice(offset), ...players.slice(0, offset)];
+
+    rotated.forEach(player => {
+        let isImpostor = impostors.includes(player);
+
+        let resultItem = $('#result_template').clone();
+        resultItem.show();
+        resultItem.val(player);
+        let secretHtml = isImpostor
+            ? `<div class="fs-4">Você é o <b class="role-impostor">impostor</b>!</div>${hintText}`
+            : `<div class="fs-4">Você é <b class="role-civil">civil</b>.</div><div class="mt-4">A palavra secreta é:<div class="display-4 fw-bold">${word}</div></div>`;
+        resultItem.on('click', () => openReveal(player, secretHtml, resultItem));
+        resultContainer.append(resultItem);
+    });
+    syncWordCounter();
+    save();
+    return true;
+}
+
+function draw(items) {
+    let index = Math.floor(Math.random() * items.length);
+    return items.splice(index, 1)[0];
+}
+
+function drawMany(items, count) {
+    let draws = [];
+    for (let i = 0; i < count; i++) {
+        draws.push(draw(items));
+    }
+    return draws;
+}
+
+// Com onOk, vira modal de confirmação: ganha o botão de cancelar e o botão principal executa a ação
+function showModal(html, { okText = "OK", cancelText, onOk } = {}) {
+    $('.modal-body').html(html);
+    $('#modalCancel').text(cancelText).toggle(Boolean(onOk));
+    $('#modalOk').text(okText).off('click').on('click', function () {
+        if (onOk) {
+            onOk(this);
+        } else {
+            hideModal();
+        }
+    });
+    $('.modal').modal('show');
+}
+
+function hideModal() {
+    $('.modal').modal('hide');
+}
