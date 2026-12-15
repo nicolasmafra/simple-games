@@ -19,6 +19,7 @@ function start() {
         save();
     });
     syncCustomWords();
+    syncStepper();
     syncHome();
     $('#revealCard')
         .on('pointerdown', function (event) {
@@ -53,8 +54,38 @@ function showScreen(name) {
     if (name === 'home') {
         syncHome();
     }
+    if (name === 'words') {
+        syncPackCounts();
+    }
     $('.screen').hide();
     $('#screen_' + name).show();
+}
+
+// o máximo (jogadores - 1) só limita o "+": um valor salvo maior não é alterado sozinho
+function syncStepper() {
+    let count = parseInt($('[name="impostorCount"]').val()) || 0;
+    $('#impostorMinus').prop('disabled', count <= 1);
+    $('#impostorPlus').prop('disabled', count >= Math.max(1, players.length - 1));
+}
+
+function stepImpostors(delta) {
+    let count = parseInt($('[name="impostorCount"]').val()) || 0;
+    $('[name="impostorCount"]').val(Math.max(1, count + delta));
+    syncStepper();
+    save();
+}
+
+// Iniciais (primeiro e último nome) em um círculo com cor derivada do nome
+function fillAvatar(avatar, name) {
+    let parts = name.trim().split(/\s+/);
+    if (parts.length > 1) {
+        parts = [parts[0], parts[parts.length - 1]];
+    }
+    let hue = [...name].reduce((hash, char) => (hash * 31 + char.codePointAt(0)) % 360, 0);
+    // [...part] não parte emojis ao meio
+    return avatar
+        .text(parts.map(part => [...part][0] || '').join('').toUpperCase())
+        .css('background-color', `oklch(0.5 0.13 ${hue})`);
 }
 
 function addPlayer(event) {
@@ -136,25 +167,58 @@ async function loadSelectedPacks() {
     }
 }
 
+function setSelectedPacks(ids) {
+    selectedPacks = ids;
+    Object.keys(PACKS).forEach(id => $(`#pack_${id}`).prop('checked', ids.includes(id)));
+    syncToggleAll();
+    save();
+    loadSelectedPacks();
+}
+
+function allPacksSelected() {
+    return selectedPacks.length === Object.keys(PACKS).length;
+}
+
+function syncToggleAll() {
+    $('#toggleAllPacks').text(allPacksSelected() ? 'Desmarcar todos' : 'Marcar todos');
+}
+
+function toggleAllPacks() {
+    setSelectedPacks(allPacksSelected() ? [] : Object.keys(PACKS));
+}
+
+// contagem de palavras de cada pacote; se o pacote não carregar, fica em branco
+function syncPackCounts() {
+    Object.keys(PACKS).forEach(async id => {
+        try {
+            await loadPack(id);
+        } catch (error) {
+            console.error(error);
+            return;
+        }
+        let count = new Set(Object.values(loadedPacks[id]).flatMap(list => Object.keys(list))).size;
+        $(`#count_${id}`).text(plural(count, 'palavra', 'palavras'));
+    });
+}
+
 function renderPackList() {
     Object.entries(PACKS).forEach(([id, name]) => {
-        let checkbox = $('<input type="checkbox" class="form-check-input m-0">')
+        let checkbox = $('<input type="checkbox" role="switch" class="form-check-input m-0">')
             .attr('id', `pack_${id}`)
             .prop('checked', selectedPacks.includes(id))
             .on('change', function () {
-                selectedPacks = selectedPacks.filter(p => p !== id);
-                if (this.checked) {
-                    selectedPacks.push(id);
-                }
-                save();
-                loadSelectedPacks();
+                let others = selectedPacks.filter(p => p !== id);
+                setSelectedPacks(this.checked ? [...others, id] : others);
             });
-        let text = $('<span>').text(name);
+        let text = $('<span class="flex-grow-1">').text(name)
+            .append($('<small class="d-block text-body-secondary">').attr('id', `count_${id}`));
+        let toggle = $('<span class="form-check form-switch m-0 p-0">').append(checkbox);
         // o label envolve tudo: a linha inteira é o alvo de toque
         $('<label class="list-group-item d-flex align-items-center gap-3 py-3">')
-            .append(checkbox, text)
+            .append(text, toggle)
             .appendTo('#packList');
     });
+    syncToggleAll();
 }
 
 function syncCustomWords() {
@@ -211,8 +275,10 @@ function syncPlayerList() {
         resultItem.removeClass('template').addClass('item');
         resultItem.data('player', player);
         resultItem.find('.content').text(player);
+        fillAvatar(resultItem.find('.avatar'), player);
         container.append(resultItem);
     });
+    syncStepper();
 }
 
 function save() {
@@ -291,7 +357,7 @@ function hideSecret() {
 function closeReveal() {
     hideSecret();
     if (reveal && reveal.seen) {
-        reveal.item.addClass('opacity-50').val(`✓ ${reveal.player}`);
+        reveal.item.addClass('opacity-50').find('.content').text(`✓ ${reveal.player}`);
     }
     reveal = null;
     showScreen('match');
@@ -348,9 +414,9 @@ async function drawMatch() {
     rotated.forEach(player => {
         let isImpostor = impostors.includes(player);
 
-        let resultItem = $('#result_template').clone();
-        resultItem.show();
-        resultItem.val(player);
+        let resultItem = $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
+            .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
+            .append($('<span class="content text-break">').text(player));
         let secretHtml = isImpostor
             ? `<div class="fs-4">Você é o <b class="role-impostor">impostor</b>!</div>${hintText}`
             : `<div class="fs-4">Você é <b class="role-civil">civil</b>.</div><div class="mt-4">A palavra secreta é:<div class="secret-word" style="--len: ${wordLength}">${word}</div></div>`;
