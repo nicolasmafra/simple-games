@@ -7,7 +7,7 @@ Status: ✅ feito · ⬜ pendente
 ## 1. Tela de revelação (maior ganho)
 - ✅ **Hold-to-reveal:** a palavra só aparece enquanto o dedo está pressionado e some ao soltar. Evita que alguém fique olhando a tela (vazamento mais comum no pass-and-play).
 - ✅ **Card em tela cheia** no lugar do modal, palavra em `display-1`; o impostor com cor própria (vermelho) e a dica em destaque.
-- ⬜ **Flip em CSS 3D** (~200ms) ao revelar: animação que carrega informação.
+- ✅ **Flip em CSS 3D** (~200ms) ao revelar: animação que carrega informação.
 - ✅ **Estado "já viu"** na lista da partida: jogador que já viu fica esmaecido com ✓.
 
 ## 2. Identidade visual

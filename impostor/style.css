@@ -30,20 +30,36 @@ html {
 #revealCard {
     /* fundo sempre preto (em todos os estados do botão): a cor do cartão não revela o papel */
     --bs-btn-color: #fff;
-    --bs-btn-bg: #000;
-    --bs-btn-border-color: #000;
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: #000;
-    --bs-btn-hover-border-color: #000;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: transparent;
     --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: #000;
-    --bs-btn-active-border-color: #000;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-active-border-color: transparent;
     --bs-btn-focus-shadow-rgb: 255, 255, 255;
     min-height: 55vh;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     touch-action: none;
+}
+#revealFace {
+    background: #000;
+}
+/* flip 3D ao revelar; ao soltar, a palavra some na hora */
+#revealCard.revealed #revealFace {
+    animation: flip-in .2s ease-out;
+}
+@keyframes flip-in {
+    from { transform: perspective(800px) rotateY(-90deg); }
+    to { transform: perspective(800px) rotateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #revealCard.revealed #revealFace {
+        animation: none;
+    }
 }
 /* só a palavra do papel é colorida no cartão */
 .role-impostor {
