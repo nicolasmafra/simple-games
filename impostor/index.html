@@ -107,7 +107,7 @@
             // pacotes disponíveis: cada id corresponde a ../common/words/<id>.json
             const PACKS = { comum: "Comum", biblia: "Bíblia", tv: "TV" };
             let loadedPacks = {};
-            let selectedPacks = ["comum"];
+            let selectedPacks = Object.keys(PACKS);
             let words = [];
             let players = [];
             let useCustomWords = true;
@@ -298,7 +298,7 @@
                 if (impostorCount) {
                     $('[name="impostorCount"]').val(impostorCount);
                 }
-                selectedPacks = (JSON.parse(localStorage.getItem("selectedPacks")) || ["comum"])
+                selectedPacks = (JSON.parse(localStorage.getItem("selectedPacks")) || Object.keys(PACKS))
                     .filter(id => id in PACKS);
                 useCustomWords = JSON.parse(localStorage.getItem("useCustomWords")) ?? true;
                 usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
