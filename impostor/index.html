@@ -336,7 +336,11 @@
                 let { word, hint } = drawWord();
                 let hintText = hint ? `<br /><br />A palavra dica é:<br /><br /><b>${hint}</b>` : '';
 
-                players.forEach(player => {
+                // rotação cíclica: mantém a ordem da roda, mas varia quem começa
+                let offset = Math.floor(Math.random() * players.length);
+                let rotated = [...players.slice(offset), ...players.slice(0, offset)];
+
+                rotated.forEach(player => {
                     let isImpostor = impostors.includes(player);
                     
                     let resultItem = $('#result_template').clone();
