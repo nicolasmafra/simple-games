@@ -1,9 +1,188 @@
-<html>
-    <body>
-        <span>Voltar para <a href="https://github.com/nickmafra">Github</a></span>
-        <ul>
-            <li><a href="./impostor">Impostor</a></li>
-        </ul>
-        <script async data-id="101440046" src="//static.getclicky.com/js"></script>
-    </body>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14121c">
+    <title>Jogos</title>
+    <link rel="icon" href="impostor/icons/icon.svg" type="image/svg+xml">
+    <link rel="prefetch" href="impostor/">
+    <!-- no <head> para não piscar o tema claro; escuro salvo preferência explícita por claro -->
+    <script>
+        (function () {
+            var light = window.matchMedia('(prefers-color-scheme: light)');
+            function apply() {
+                document.documentElement.setAttribute('data-theme', light.matches ? 'light' : 'dark');
+                document.querySelector('meta[name="theme-color"]').content = light.matches ? '#faf8f5' : '#14121c';
+            }
+            apply();
+            light.addEventListener('change', apply);
+        })();
+    </script>
+    <style>
+        /* mesmas cores de impostor/style.css: a troca de página não pode piscar */
+        :root {
+            color-scheme: dark;
+            --bg: #14121c;
+            --text: #ecebf3;
+            --muted: #a9a5b8;
+            --card: #2c2839;
+            --link: #a78bfa;
+        }
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg: #faf8f5;
+            --text: #1d1b26;
+            --muted: #5f5b6e;
+            --card: #e9e5f0;
+            --link: #6741d9;
+        }
+        * { box-sizing: border-box; }
+        html { touch-action: manipulation; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        a { color: var(--link); }
+        h1 { font-size: 3.5rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin: 0; }
+        #home {
+            max-width: 480px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: max(3rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            animation: fade-in .3s ease-out;
+        }
+        header p { margin: .5rem 0 0; color: var(--muted); }
+        .game {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 1rem;
+            background: var(--card);
+            color: var(--text);
+            text-decoration: none;
+        }
+        .game strong { display: block; font-size: 1.375rem; }
+        .game small { display: block; font-size: .9375rem; color: var(--muted); }
+        footer { margin-top: auto; text-align: center; }
+        footer a { display: inline-block; padding: .75rem; }
+
+        /* as quatro bolinhas do ícone do jogo */
+        .dots { display: grid; grid-template-columns: auto auto; gap: .375rem; }
+        .dots i { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #a78bfa; }
+        .dots i:last-child { background: #ff5c5c; }
+        .game .dots { padding: .8rem; border-radius: .75rem; background: #14121c; }
+
+        #intro {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+        }
+        #intro[hidden] { display: none; }
+        #intro .dots { gap: 1rem; }
+        #intro .dots i { width: 2.75rem; height: 2.75rem; animation: pop .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+        #intro .dots i:nth-child(2) { animation-delay: .1s; }
+        #intro .dots i:nth-child(3) { animation-delay: .2s; }
+        /* a última nasce igual às outras e só depois se revela */
+        #intro .dots i:last-child {
+            background: #a78bfa;
+            animation: pop .35s cubic-bezier(.3, 1.6, .5, 1) .3s both, reveal .3s ease-out .9s forwards;
+        }
+        #intro .title { display: block; text-align: center; }
+        #intro .title span { display: block; animation: rise .4s ease-out .35s both; color: var(--muted); font-size: 1.5rem; }
+        #intro .title strong { display: block; animation: rise .45s ease-out .5s both; font-size: clamp(3rem, 16vw, 4.5rem); font-weight: 800; letter-spacing: -.03em; }
+        .leaving #home, .exit #intro > * { animation: fade-out .3s ease-in forwards; }
+
+        @keyframes fade-in { from { opacity: 0; } }
+        @keyframes fade-out { to { opacity: 0; transform: scale(.96); } }
+        @keyframes pop { from { opacity: 0; transform: scale(.2); } }
+        @keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+        @keyframes reveal { to { background: #ff5c5c; transform: scale(1.2); } }
+    </style>
+</head>
+<body>
+    <main id="home">
+        <header>
+            <h1>Jogos</h1>
+            <p>Para jogar em grupo, num celular só.</p>
+        </header>
+        <a id="impostor" class="game" href="impostor/">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>
+                <strong>Impostor</strong>
+                <small>Descubra quem não sabe a palavra</small>
+            </span>
+        </a>
+        <footer><a href="https://github.com/nickmafra">GitHub</a></footer>
+    </main>
+    <button type="button" id="intro" aria-label="Pular animação" hidden>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="title"><span>Jogo do</span><strong>Impostor</strong></span>
+    </button>
+    <script>
+        (function () {
+            var link = document.getElementById('impostor');
+            var intro = document.getElementById('intro');
+            var timers = [];
+
+            // o preview (raw.githack) não serve index.html a partir do diretório
+            if (location.pathname.endsWith('index.html')) {
+                link.href = 'impostor/index.html';
+            }
+
+            function enter() {
+                timers.forEach(clearTimeout);
+                location.assign(link.href);
+            }
+
+            link.addEventListener('click', function (event) {
+                // abrir em outra aba e movimento reduzido: navegação normal
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+                    || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+                event.preventDefault();
+                if (document.body.className) {
+                    return;
+                }
+                document.body.className = 'leaving';
+                timers = [
+                    setTimeout(function () {
+                        intro.hidden = false;
+                        intro.focus();
+                    }, 300),
+                    setTimeout(function () { document.body.className = 'leaving exit'; }, 2400),
+                    setTimeout(enter, 2700)
+                ];
+            });
+            intro.addEventListener('click', enter);
+
+            // o botão voltar pode restaurar a página como ela estava (bfcache)
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    timers.forEach(clearTimeout);
+                    document.body.className = '';
+                    intro.hidden = true;
+                }
+            });
+        })();
+    </script>
+    <script async data-id="101440046" src="//static.getclicky.com/js"></script>
+</body>
 </html>
