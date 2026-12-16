@@ -1,6 +1,7 @@
 # simple-games
 
 ## Structure
+- Root `index.html`: self-contained game list with the intro animation; its theme colors mirror `impostor/style.css`.
 - Static site, no build step. The impostor game lives in `impostor/`: `index.html` (markup), `style.css` and `app.js` (jQuery + Bootstrap from CDN).
 - Where things are in `impostor/` (`Grep` these identifiers and `Read` only that range, not the whole file):
   - `index.html`: markup only (screens `#screen_home|players|words|reveal|match`, modal)
