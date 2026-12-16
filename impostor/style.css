@@ -191,6 +191,24 @@ html {
         font-size: clamp(2rem, calc(100cqi / (var(--len) * .65)), 5.5rem);
     }
 }
+/* − valor + em três colunas iguais */
+.stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem;
+}
+.avatar {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 700;
+}
 /* alvo de toque confortável em itens de lista */
 .list-group-item {
     min-height: 3.25rem;

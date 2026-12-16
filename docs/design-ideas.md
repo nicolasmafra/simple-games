@@ -22,9 +22,9 @@ Status: ✅ feito · ⬜ pendente
 - ✅ **Home informativa:** subtítulos nos botões ("4 jogadores · 1 impostor", "11 pacotes · 3 personalizadas").
 
 ## 4. Componentes
-- ⬜ **Stepper − 1 +** para "Quantos impostores?" (`d-grid` em 3 colunas, alvos grandes). É o caso em que linha inteira de um só controle não serve.
-- ⬜ **Avatar com iniciais**, cor derivada do nome, na lista de jogadores e nos botões da partida.
-- ⬜ **Pacotes com `form-switch`**, contagem de palavras por pacote e "marcar todos/nenhum".
+- ✅ **Stepper − 1 +** para "Quantos impostores?" (`d-grid` em 3 colunas, alvos grandes). É o caso em que linha inteira de um só controle não serve.
+- ✅ **Avatar com iniciais**, cor derivada do nome, na lista de jogadores e nos botões da partida.
+- ✅ **Pacotes com `form-switch`**, contagem de palavras por pacote e "marcar todos/nenhum".
 
 ## 5. Feedback e polish de mobile
 - ✅ **Estado `:active`** com leve `scale(.98)` e `touch-action: manipulation` (sem delay de double-tap).
