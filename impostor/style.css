@@ -99,15 +99,61 @@
 body {
     padding: var(--pad-top) max(1rem, env(safe-area-inset-right)) var(--pad-bottom) max(1rem, env(safe-area-inset-left));
 }
-/* fade entre telas: a animação recomeça quando a tela deixa de ser display: none */
-.screen {
-    animation: screen-in .15s ease-out;
+/* transição lateral: a animação recomeça quando a tela deixa de ser display: none */
+body {
+    overflow-x: clip;
 }
-@keyframes screen-in {
-    from { opacity: 0; }
+.screen.from-right {
+    animation: slide-from-right .25s ease-out;
+}
+.screen.from-left {
+    animation: slide-from-left .25s ease-out;
+}
+@keyframes slide-from-right {
+    from { transform: translateX(100%); opacity: 0; }
+}
+@keyframes slide-from-left {
+    from { transform: translateX(-100%); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .screen {
+    .screen.from-right, .screen.from-left {
+        animation: none;
+    }
+}
+.nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+}
+.timer {
+    font-size: 4.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+/* veredito: mesmo fundo preto do cartão, com as cores dos papéis */
+.verdict-card {
+    background: #000;
+    color: #fff;
+}
+.verdict-role {
+    font-size: clamp(2.5rem, 14vw, 4rem);
+    font-weight: 800;
+    animation: verdict-pop .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes verdict-pop {
+    from { transform: scale(.2); opacity: 0; }
+}
+.dots span {
+    animation: blink 1s infinite both;
+}
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink {
+    0%, 100% { opacity: .2; }
+    50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .verdict-role, .dots span {
         animation: none;
     }
 }
