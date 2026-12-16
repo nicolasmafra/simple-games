@@ -37,6 +37,44 @@ function start() {
         .on('keyup blur', hideSecret);
     // se o app sair de foco, o segredo não pode ficar na tela
     $(document).on('visibilitychange', hideSecret);
+    // o sistema solta o wake lock quando o app sai de foco: pede de novo na volta
+    $(document).on('visibilitychange', syncWakeLock);
+    // na captura: startMatch desabilita o botão antes de o evento subir
+    document.addEventListener('click', vibrateOnTap, true);
+}
+
+// sem suporte no iOS Safari
+function vibrateOnTap(event) {
+    if (event.target.closest('.btn, .list-group-item-action, label.list-group-item')) {
+        navigator.vibrate?.(10);
+    }
+}
+
+let inMatch = false;
+let wakeLock = null;
+
+// Mantém a tela acesa durante a partida, se o navegador permitir
+async function syncWakeLock() {
+    if (!inMatch) {
+        wakeLock?.release();
+        wakeLock = null;
+        return;
+    }
+    if (!navigator.wakeLock || document.visibilityState !== 'visible' || (wakeLock && !wakeLock.released)) {
+        return;
+    }
+    try {
+        let lock = await navigator.wakeLock.request('screen');
+        // enquanto esperava, a partida pode ter acabado ou outro pedido já ter sido atendido
+        if (!inMatch || (wakeLock && !wakeLock.released)) {
+            lock.release();
+        } else {
+            wakeLock = lock;
+        }
+    } catch (error) {
+        // recusado (ex.: economia de bateria): o jogo segue normalmente
+        console.debug(error);
+    }
 }
 
 function plural(count, one, many) {
@@ -59,6 +97,8 @@ function showScreen(name) {
     }
     $('.screen').hide();
     $('#screen_' + name).show();
+    inMatch = name === 'match' || name === 'reveal';
+    syncWakeLock();
 }
 
 // o máximo (jogadores - 1) só limita o "+": um valor salvo maior não é alterado sozinho
