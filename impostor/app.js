@@ -21,6 +21,9 @@ function start() {
     syncCustomWords();
     syncStepper();
     syncHome();
+    window.addEventListener('popstate', onPopState);
+    // após um reload, o histórico pode ter sobrado de uma tela mais funda
+    syncHistory();
     $('#revealCard')
         .on('pointerdown', function (event) {
             event.preventDefault();
@@ -88,6 +91,51 @@ function syncHome() {
     $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(customWords().length, 'personalizada', 'personalizadas')}`);
 }
 
+// nível de cada tela: é também quantas entradas ela ocupa no histórico
+const SCREEN_DEPTH = { home: 0, players: 1, words: 1, match: 1, reveal: 2 };
+let currentScreen = 'home';
+
+function historyDepth() {
+    return history.state?.depth ?? 0;
+}
+
+function syncHistory() {
+    let target = SCREEN_DEPTH[currentScreen];
+    let depth = historyDepth();
+    if (depth > target) {
+        history.go(target - depth);
+    }
+    for (let i = depth + 1; i <= target; i++) {
+        history.pushState({ depth: i }, '');
+    }
+}
+
+// Botão voltar do aparelho: faz o mesmo que o botão da tela atual
+function onPopState() {
+    let depth = historyDepth();
+    let target = SCREEN_DEPTH[currentScreen];
+    if (depth >= target) {
+        // ajuste feito pelo próprio app, ou o "avançar" do navegador (desfeito)
+        syncHistory();
+        return;
+    }
+    let modalOpen = $('.modal').hasClass('show');
+    if (modalOpen || currentScreen === 'match') {
+        // continua na tela: forward() em vez de pushState, pois o Chrome
+        // pode pular entradas criadas sem um toque do usuário
+        history.forward();
+        if (modalOpen) {
+            hideModal();
+        } else {
+            confirmLeave();
+        }
+    } else if (currentScreen === 'reveal') {
+        closeReveal();
+    } else {
+        showScreen('home');
+    }
+}
+
 function showScreen(name) {
     if (name === 'home') {
         syncHome();
@@ -97,6 +145,8 @@ function showScreen(name) {
     }
     $('.screen').hide();
     $('#screen_' + name).show();
+    currentScreen = name;
+    syncHistory();
     inMatch = name === 'match' || name === 'reveal';
     syncWakeLock();
 }
