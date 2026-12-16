@@ -28,10 +28,10 @@ Status: ✅ feito · ⬜ pendente
 
 ## 5. Feedback e polish de mobile
 - ✅ **Estado `:active`** com leve `scale(.98)` e `touch-action: manipulation` (sem delay de double-tap).
-- ⬜ **Haptics:** `navigator.vibrate(10)` no toque e na confirmação. Sem suporte no iOS Safari (até onde sei), então opcional.
-- ⬜ **Transição curta (~150ms)** entre telas (fade/slide). Só animação que informa.
-- ⬜ **Wake Lock** (`navigator.wakeLock`) durante a partida, para a tela não apagar. Suporte exato não verificado.
-- ⬜ **PWA leve:** `theme-color`, manifest e ícone, `viewport-fit=cover` com `env(safe-area-inset-*)`, `100dvh` no lugar de `100vh`.
+- ✅ **Haptics:** `navigator.vibrate(10)` no toque e na confirmação. Sem suporte no iOS Safari (até onde sei), então opcional.
+- ✅ **Transição curta (~150ms)** entre telas (fade/slide). Só animação que informa.
+- ✅ **Wake Lock** (`navigator.wakeLock`) durante a partida, para a tela não apagar. Onde não houver suporte, nada muda.
+- ✅ **PWA leve:** `theme-color`, manifest e ícone, `viewport-fit=cover` com `env(safe-area-inset-*)`, `100dvh` no lugar de `100vh`.
 
 ## Fontes
 - [Imposter Game on One Phone: Pass-and-Play Mode Guide](https://imposter-games.pages.dev/one-phone) (guia de marketing; pouco detalhe de mecânica)

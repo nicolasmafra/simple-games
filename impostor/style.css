@@ -91,22 +91,42 @@
     background-color: var(--accent);
     border-color: var(--accent);
 }
+/* respiro de 1rem, ou a safe area (notch, home indicator) se for maior */
+:root {
+    --pad-top: max(1rem, env(safe-area-inset-top));
+    --pad-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+body {
+    padding: var(--pad-top) max(1rem, env(safe-area-inset-right)) var(--pad-bottom) max(1rem, env(safe-area-inset-left));
+}
+/* fade entre telas: a animação recomeça quando a tela deixa de ser display: none */
+.screen {
+    animation: screen-in .15s ease-out;
+}
+@keyframes screen-in {
+    from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .screen {
+        animation: none;
+    }
+}
 /* mobile first: coluna única; em telas largas continua estreita e centralizada */
 main {
     max-width: 480px;
     margin: 0 auto;
 }
-/* telas com rodapé: ocupam a altura toda (descontado o p-3 do body) */
+/* telas com rodapé: ocupam a altura toda (descontado o padding do body) */
 .screen-fill {
-    min-height: calc(100dvh - 2rem);
+    min-height: calc(100dvh - var(--pad-top) - var(--pad-bottom));
 }
 /* ação principal ao alcance do polegar; a margem negativa leva o fundo até a borda */
 .action-bar {
     position: sticky;
     bottom: 0;
     z-index: 10;
-    margin-bottom: -1rem;
-    padding: 1rem 0;
+    margin-bottom: calc(-1 * var(--pad-bottom));
+    padding: 1rem 0 var(--pad-bottom);
     background: var(--bs-body-bg);
 }
 /* sem delay de double-tap em botões e links */
@@ -141,7 +161,7 @@ html {
     --bs-btn-active-bg: transparent;
     --bs-btn-active-border-color: transparent;
     --bs-btn-focus-shadow-rgb: 255, 255, 255;
-    min-height: 70vh;
+    min-height: 70dvh;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
