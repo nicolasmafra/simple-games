@@ -467,10 +467,6 @@ function confirmLeave() {
     });
 }
 
-function confirmRestart() {
-    showModal("Tem certeza que deseja reiniciar?", { okText: "Reiniciar", cancelText: "Manter", onOk: startMatch });
-}
-
 let reveal = null;
 
 // Abre o cartão do jogador; o segredo só aparece enquanto o dedo estiver pressionado
@@ -504,19 +500,14 @@ function closeReveal() {
         match.seen.add(reveal.player);
     }
     reveal = null;
-    if (match.seen.size === match.players.length) {
-        startPlaying();
-    } else {
-        showScreen('match');
-    }
+    $('#startBar').toggle(match.seen.size === match.players.length);
+    showScreen('match');
 }
 
 async function startMatch(button) {
     button.disabled = true;
     try {
         if (await drawMatch()) {
-            // no reinício, o modal de confirmação ainda está aberto
-            hideModal();
             showDrawn();
         }
     } finally {
@@ -539,6 +530,7 @@ function showDrawn() {
 async function drawMatch() {
     let resultContainer = $("#result");
     resultContainer.empty();
+    $('#startBar').hide();
 
     let impostorCount = parseInt($('[name="impostorCount"]').val());
 
