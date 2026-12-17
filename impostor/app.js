@@ -6,6 +6,14 @@ let words = [];
 let players = [];
 let useCustomWords = true;
 let usedWords = [];
+let timerEnabled = false;
+let timerMinutes = 5;
+const MAX_TIMER_MINUTES = 60;
+const SUSPENSE_MS = 3000;
+const DRAWN_MS = 1400;
+const MIN_PLAYERS = 3;
+// partida atual; null fora dela
+let match = null;
 
 function start() {
     $('#screen_players').on("submit", addPlayer);
@@ -19,8 +27,14 @@ function start() {
         save();
     });
     syncCustomWords();
+    $('#timerEnabled').on('change', function () {
+        timerEnabled = this.checked;
+        syncTimerSettings();
+        save();
+    });
+    syncTimerSettings();
     syncStepper();
-    syncHome();
+    syncSummaries();
     window.addEventListener('popstate', onPopState);
     // após um reload, o histórico pode ter sobrado de uma tela mais funda
     syncHistory();
@@ -84,15 +98,16 @@ function plural(count, one, many) {
     return `${count} ${count === 1 ? one : many}`;
 }
 
-// subtítulos dos botões da home
-function syncHome() {
-    let impostorCount = parseInt($('[name="impostorCount"]').val()) || 0;
-    $('#playersSummary').text(`${plural(players.length, 'jogador', 'jogadores')} · ${plural(impostorCount, 'impostor', 'impostores')}`);
+// subtítulos dos botões
+function syncSummaries() {
     $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(customWords().length, 'personalizada', 'personalizadas')}`);
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
-const SCREEN_DEPTH = { home: 0, players: 1, words: 1, match: 1, reveal: 2 };
+const SCREEN_DEPTH = { home: 0, howto: 1, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, playing: 3, verdict: 3, end: 3 };
+// ordem no fluxo: define de que lado a próxima tela entra
+const SCREEN_ORDER = ['home', 'howto', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'playing', 'verdict', 'end'];
+const MATCH_SCREENS = ['drawn', 'match', 'reveal', 'playing', 'verdict'];
 let currentScreen = 'home';
 
 function historyDepth() {
@@ -120,42 +135,78 @@ function onPopState() {
         return;
     }
     let modalOpen = $('.modal').hasClass('show');
-    if (modalOpen || currentScreen === 'match') {
+    // nestas telas o "voltar" não sai direto
+    if (modalOpen || ['drawn', 'match', 'playing', 'verdict'].includes(currentScreen)) {
         // continua na tela: forward() em vez de pushState, pois o Chrome
         // pode pular entradas criadas sem um toque do usuário
         history.forward();
         if (modalOpen) {
             hideModal();
-        } else {
+        } else if (['match', 'playing'].includes(currentScreen)) {
             confirmLeave();
+        } else if (currentScreen === 'verdict' && !$('#verdictContinue').prop('disabled')) {
+            continueMatch();
         }
     } else if (currentScreen === 'reveal') {
         closeReveal();
     } else {
-        showScreen('home');
+        showScreen({ howto: 'home', players: 'home', rules: 'players', words: 'rules', end: 'home' }[currentScreen]);
     }
 }
 
 function showScreen(name) {
-    if (name === 'home') {
-        syncHome();
-    }
+    syncSummaries();
     if (name === 'words') {
         syncPackCounts();
     }
-    $('.screen').hide();
-    $('#screen_' + name).show();
+    if (name === 'rules') {
+        syncStepper();
+    }
+    if (name !== currentScreen) {
+        // um novo sorteio é sempre um avanço, mesmo a partir do fim
+        let forward = name === 'drawn' || SCREEN_ORDER.indexOf(name) > SCREEN_ORDER.indexOf(currentScreen);
+        $('.screen').hide().removeClass('from-left from-right');
+        $('#screen_' + name).addClass(forward ? 'from-right' : 'from-left').show();
+        window.scrollTo(0, 0);
+    }
     currentScreen = name;
     syncHistory();
-    inMatch = name === 'match' || name === 'reveal';
+    inMatch = MATCH_SCREENS.includes(name);
+    if (!inMatch) {
+        stopTimer();
+    }
     syncWakeLock();
 }
 
-// o máximo (jogadores - 1) só limita o "+": um valor salvo maior não é alterado sozinho
+function syncTimerSettings() {
+    $('#timerEnabled').prop('checked', timerEnabled);
+    $('#timerSettings').toggle(timerEnabled);
+    $('#timerMinutes').val(timerMinutes);
+    $('#timerMinus').prop('disabled', timerMinutes <= 1);
+    $('#timerPlus').prop('disabled', timerMinutes >= MAX_TIMER_MINUTES);
+}
+
+function stepTimer(delta) {
+    timerMinutes = Math.min(MAX_TIMER_MINUTES, Math.max(1, timerMinutes + delta));
+    syncTimerSettings();
+    save();
+}
+
+// impostores precisam ser menos que os civis
+function tooManyImpostors(count) {
+    return count * 2 >= players.length;
+}
+
+// o máximo só limita o "+": um valor salvo maior não é alterado sozinho, mas bloqueia o sorteio
 function syncStepper() {
     let count = parseInt($('[name="impostorCount"]').val()) || 0;
     $('#impostorMinus').prop('disabled', count <= 1);
-    $('#impostorPlus').prop('disabled', count >= Math.max(1, players.length - 1));
+    $('#impostorPlus').prop('disabled', tooManyImpostors(count + 1));
+
+    let fewPlayers = players.length < MIN_PLAYERS;
+    $('#playersNext').prop('disabled', fewPlayers).html(fewPlayers ? 'Poucos jogadores' : 'Avançar &rarr;');
+    let blocked = tooManyImpostors(count);
+    $('#drawButton').prop('disabled', blocked).text(blocked ? 'Muitos impostores' : 'Sortear');
 }
 
 function stepImpostors(delta) {
@@ -378,6 +429,8 @@ function save() {
     localStorage.setItem("players", JSON.stringify(players));
     localStorage.setItem("useCustomWords", JSON.stringify(useCustomWords));
     localStorage.setItem("usedWords", JSON.stringify(usedWords));
+    localStorage.setItem("timerEnabled", JSON.stringify(timerEnabled));
+    localStorage.setItem("timerMinutes", JSON.stringify(timerMinutes));
 }
 
 function load() {
@@ -396,6 +449,8 @@ function load() {
         .filter(id => id in PACKS);
     useCustomWords = JSON.parse(localStorage.getItem("useCustomWords")) ?? true;
     usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
+    timerEnabled = JSON.parse(localStorage.getItem("timerEnabled")) ?? false;
+    timerMinutes = JSON.parse(localStorage.getItem("timerMinutes")) || 5;
     let savedPlayers = localStorage.getItem("players");
     if (savedPlayers) {
         players = JSON.parse(savedPlayers);
@@ -408,14 +463,10 @@ function confirmLeave() {
         okText: "Sair",
         cancelText: "Ficar",
         onOk: () => {
-            showScreen('home');
+            showScreen('rules');
             hideModal();
         }
     });
-}
-
-function confirmRestart() {
-    showModal("Tem certeza que deseja reiniciar?", { okText: "Reiniciar", cancelText: "Manter", onOk: startMatch });
 }
 
 let reveal = null;
@@ -448,8 +499,10 @@ function closeReveal() {
     hideSecret();
     if (reveal && reveal.seen) {
         reveal.item.addClass('opacity-50').find('.content').text(`✓ ${reveal.player}`);
+        match.seen.add(reveal.player);
     }
     reveal = null;
+    $('#startBar').toggle(match.seen.size === match.players.length);
     showScreen('match');
 }
 
@@ -457,27 +510,38 @@ async function startMatch(button) {
     button.disabled = true;
     try {
         if (await drawMatch()) {
-            showScreen('match');
-            showModal("Palavra sorteada!");
+            showDrawn();
         }
     } finally {
         button.disabled = false;
     }
 }
 
+// tela de passagem entre o sorteio e os cartões
+function showDrawn() {
+    let drawn = match;
+    showScreen('drawn');
+    setTimeout(() => {
+        if (match === drawn && currentScreen === 'drawn') {
+            showScreen('match');
+        }
+    }, DRAWN_MS);
+}
+
 // Sorteia a partida; devolve false se não for possível
 async function drawMatch() {
     let resultContainer = $("#result");
     resultContainer.empty();
+    $('#startBar').hide();
 
     let impostorCount = parseInt($('[name="impostorCount"]').val());
 
-    if (players.length < 2) {
+    if (players.length < MIN_PLAYERS) {
         showModal("Adicione mais jogadores");
         return false;
     }
-    if (impostorCount >= players.length) {
-        showModal("Deve haver menos impostores que jogadores");
+    if (tooManyImpostors(impostorCount)) {
+        showModal("Deve haver menos impostores que civis");
         return false;
     }
     if (!await loadSelectedPacks()) {
@@ -501,6 +565,19 @@ async function drawMatch() {
     let offset = Math.floor(Math.random() * players.length);
     let rotated = [...players.slice(offset), ...players.slice(0, offset)];
 
+    stopTimer();
+    match = {
+        word,
+        players: rotated,
+        impostors,
+        eliminated: new Set(),
+        seen: new Set(),
+        // null: sem contagem regressiva
+        remainingMs: timerEnabled ? timerMinutes * 60000 : null,
+        deadline: null,
+        interval: null,
+    };
+
     rotated.forEach(player => {
         let isImpostor = impostors.includes(player);
 
@@ -518,6 +595,135 @@ async function drawMatch() {
     return true;
 }
 
+function remainingImpostors() {
+    return match.impostors.filter(p => !match.eliminated.has(p)).length;
+}
+
+function startPlaying() {
+    renderPlaying();
+    showScreen('playing');
+    startTimer();
+}
+
+function renderPlaying() {
+    let count = remainingImpostors();
+    $('#remaining').text(count === 1 ? 'Resta 1 impostor' : `Restam ${count} impostores`);
+    let list = $('#voteList').empty();
+    match.players.filter(p => !match.eliminated.has(p)).forEach(player => {
+        $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
+            .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
+            .append($('<span class="text-break">').text(player))
+            .on('click', () => confirmVote(player))
+            .appendTo(list);
+    });
+    $('#timer').toggle(match.remainingMs !== null);
+    syncTimer();
+}
+
+// o prazo é um instante absoluto: a contagem não atrasa com o app em segundo plano
+function startTimer() {
+    if (match.remainingMs === null) {
+        return;
+    }
+    clearInterval(match.interval);
+    match.deadline = Date.now() + match.remainingMs;
+    match.interval = setInterval(tickTimer, 250);
+    syncTimer();
+}
+
+function stopTimer() {
+    if (!match?.interval) {
+        return;
+    }
+    clearInterval(match.interval);
+    match.interval = null;
+    match.remainingMs = Math.max(0, match.deadline - Date.now());
+}
+
+function tickTimer() {
+    match.remainingMs = Math.max(0, match.deadline - Date.now());
+    syncTimer();
+    if (match.remainingMs === 0) {
+        navigator.vibrate?.([200, 100, 200]);
+        hideModal();
+        endGame("O tempo acabou.");
+    }
+}
+
+function syncTimer() {
+    if (match.remainingMs === null) {
+        return;
+    }
+    let seconds = Math.ceil(match.remainingMs / 1000);
+    $('#timer')
+        .text(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
+        .toggleClass('text-danger', seconds <= 30);
+}
+
+function confirmVote(player) {
+    let voted = match;
+    showModal(`Eliminar <b>${$('<div>').text(player).html()}</b>?`, {
+        okText: "Eliminar",
+        danger: true,
+        cancelText: "Cancelar",
+        onOk: () => {
+            hideModal();
+            // o tempo pode ter acabado com o modal aberto
+            if (match === voted && currentScreen === 'playing') {
+                revealVerdict(player);
+            }
+        }
+    });
+}
+
+// suspense e depois a revelação; o tempo fica parado enquanto isso
+function revealVerdict(player) {
+    stopTimer();
+    match.eliminated.add(player);
+    let isImpostor = match.impostors.includes(player);
+    $('#verdictName').text(player);
+    $('#verdictSuspense').show();
+    $('#verdictResult').empty();
+    $('#verdictContinue').prop('disabled', true);
+    showScreen('verdict');
+    navigator.vibrate?.([80, 400, 80, 400, 80, 400, 80]);
+    setTimeout(() => {
+        $('#verdictSuspense').hide();
+        $('#verdictResult').html(isImpostor
+            ? '<div class="fs-4">era</div><div class="verdict-role role-impostor">IMPOSTOR!</div>'
+            : '<div class="fs-4">era</div><div class="verdict-role role-civil">CIVIL.</div>');
+        $('#verdictContinue').prop('disabled', false);
+        navigator.vibrate?.(300);
+    }, SUSPENSE_MS);
+}
+
+function continueMatch() {
+    if (remainingImpostors() === 0) {
+        endGame(match.impostors.length === 1 ? "O impostor foi descoberto." : "Todos os impostores foram descobertos.");
+        return;
+    }
+    // impostores em número igual ou maior que o de civis restantes
+    let civils = match.players.filter(p => !match.eliminated.has(p) && !match.impostors.includes(p)).length;
+    if (remainingImpostors() >= civils) {
+        endGame("Os civis já não são maioria.");
+        return;
+    }
+    renderPlaying();
+    showScreen('playing');
+    startTimer();
+}
+
+function endGame(reason) {
+    stopTimer();
+    let civilsWin = remainingImpostors() === 0;
+    $('#endTitle').text(civilsWin ? 'Os civis venceram!' : match.impostors.length === 1 ? 'O impostor venceu!' : 'Os impostores venceram!');
+    $('#endReason').text(reason);
+    $('#endImpostorsLabel').text(match.impostors.length === 1 ? 'O impostor era' : 'Os impostores eram');
+    $('#endImpostors').text(match.impostors.join(', '));
+    $('#endWord').text(match.word);
+    showScreen('end');
+}
+
 function draw(items) {
     let index = Math.floor(Math.random() * items.length);
     return items.splice(index, 1)[0];
@@ -532,10 +738,10 @@ function drawMany(items, count) {
 }
 
 // Com onOk, vira modal de confirmação: ganha o botão de cancelar e o botão principal executa a ação
-function showModal(html, { okText = "OK", cancelText, onOk } = {}) {
+function showModal(html, { okText = "OK", cancelText, onOk, danger = false } = {}) {
     $('.modal-body').html(html);
     $('#modalCancel').text(cancelText).toggle(Boolean(onOk));
-    $('#modalOk').text(okText).off('click').on('click', function () {
+    $('#modalOk').toggleClass('btn-danger', danger).toggleClass('btn-primary', !danger).text(okText).off('click').on('click', function () {
         if (onOk) {
             onOk(this);
         } else {
