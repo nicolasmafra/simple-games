@@ -578,7 +578,8 @@ async function drawMatch() {
         interval: null,
     };
 
-    rotated.forEach(player => {
+    // cartões na ordem original, para não revelar quem começa
+    players.forEach(player => {
         let isImpostor = impostors.includes(player);
 
         let resultItem = $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
@@ -600,8 +601,21 @@ function remainingImpostors() {
 }
 
 function showFirstPlayer() {
-    $('#firstPlayer').text(match.players[0]);
+    let drawn = match;
+    $('#firstSuspense').show();
+    $('#firstPlayer').text(match.players[0]).hide();
+    $('#firstStart').prop('disabled', true);
     showScreen('first');
+    navigator.vibrate?.([80, 400, 80, 400, 80, 400, 80]);
+    setTimeout(() => {
+        if (match !== drawn || currentScreen !== 'first') {
+            return;
+        }
+        $('#firstSuspense').hide();
+        $('#firstPlayer').show();
+        $('#firstStart').prop('disabled', false);
+        navigator.vibrate?.(300);
+    }, SUSPENSE_MS);
 }
 
 function startPlaying() {
