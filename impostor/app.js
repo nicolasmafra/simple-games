@@ -11,6 +11,7 @@ let timerMinutes = 5;
 const MAX_TIMER_MINUTES = 60;
 const SUSPENSE_MS = 3000;
 const DRAWN_MS = 1400;
+const MIN_PLAYERS = 3;
 // partida atual; null fora dela
 let match = null;
 
@@ -178,14 +179,6 @@ function showScreen(name) {
     syncWakeLock();
 }
 
-function goToRules() {
-    if (players.length < 2) {
-        showModal("Adicione mais jogadores");
-        return;
-    }
-    showScreen('rules');
-}
-
 function syncTimerSettings() {
     $('#timerEnabled').prop('checked', timerEnabled);
     $('#timerSettings').toggle(timerEnabled);
@@ -200,11 +193,21 @@ function stepTimer(delta) {
     save();
 }
 
-// o máximo (jogadores - 1) só limita o "+": um valor salvo maior não é alterado sozinho
+// impostores precisam ser menos que os civis
+function tooManyImpostors(count) {
+    return count * 2 >= players.length;
+}
+
+// o máximo só limita o "+": um valor salvo maior não é alterado sozinho, mas bloqueia o sorteio
 function syncStepper() {
     let count = parseInt($('[name="impostorCount"]').val()) || 0;
     $('#impostorMinus').prop('disabled', count <= 1);
-    $('#impostorPlus').prop('disabled', count >= Math.max(1, players.length - 1));
+    $('#impostorPlus').prop('disabled', tooManyImpostors(count + 1));
+
+    let fewPlayers = players.length < MIN_PLAYERS;
+    $('#playersNext').prop('disabled', fewPlayers).html(fewPlayers ? 'Poucos jogadores' : 'Avançar &rarr;');
+    let blocked = tooManyImpostors(count);
+    $('#drawButton').prop('disabled', blocked).text(blocked ? 'Muitos impostores' : 'Sortear');
 }
 
 function stepImpostors(delta) {
@@ -534,12 +537,12 @@ async function drawMatch() {
 
     let impostorCount = parseInt($('[name="impostorCount"]').val());
 
-    if (players.length < 2) {
+    if (players.length < MIN_PLAYERS) {
         showModal("Adicione mais jogadores");
         return false;
     }
-    if (impostorCount >= players.length) {
-        showModal("Deve haver menos impostores que jogadores");
+    if (tooManyImpostors(impostorCount)) {
+        showModal("Deve haver menos impostores que civis");
         return false;
     }
     if (!await loadSelectedPacks()) {
