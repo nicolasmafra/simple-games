@@ -707,6 +707,11 @@ function continueMatch() {
         endGame(match.impostors.length === 1 ? "O impostor foi descoberto." : "Todos os impostores foram descobertos.");
         return;
     }
+    // nenhum civil restante
+    if (match.players.every(p => match.eliminated.has(p) || match.impostors.includes(p))) {
+        endGame(match.impostors.length === 1 ? "Só restou o impostor." : "Só restaram impostores.");
+        return;
+    }
     renderPlaying();
     showScreen('playing');
     startTimer();
