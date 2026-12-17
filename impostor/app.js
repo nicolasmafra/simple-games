@@ -10,6 +10,7 @@ let timerEnabled = false;
 let timerMinutes = 5;
 const MAX_TIMER_MINUTES = 60;
 const SUSPENSE_MS = 3000;
+const DRAWN_MS = 1400;
 // partida atual; null fora dela
 let match = null;
 
@@ -103,10 +104,10 @@ function syncSummaries() {
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
-const SCREEN_DEPTH = { home: 0, players: 1, rules: 2, words: 3, match: 3, reveal: 4, playing: 3, verdict: 3, end: 3 };
+const SCREEN_DEPTH = { home: 0, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, playing: 3, verdict: 3, end: 3 };
 // ordem no fluxo: define de que lado a próxima tela entra
-const SCREEN_ORDER = ['home', 'players', 'rules', 'words', 'match', 'reveal', 'playing', 'verdict', 'end'];
-const MATCH_SCREENS = ['match', 'reveal', 'playing', 'verdict'];
+const SCREEN_ORDER = ['home', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'playing', 'verdict', 'end'];
+const MATCH_SCREENS = ['drawn', 'match', 'reveal', 'playing', 'verdict'];
 let currentScreen = 'home';
 
 function historyDepth() {
@@ -135,15 +136,15 @@ function onPopState() {
     }
     let modalOpen = $('.modal').hasClass('show');
     // nestas telas o "voltar" não sai direto
-    if (modalOpen || ['match', 'playing', 'verdict'].includes(currentScreen)) {
+    if (modalOpen || ['drawn', 'match', 'playing', 'verdict'].includes(currentScreen)) {
         // continua na tela: forward() em vez de pushState, pois o Chrome
         // pode pular entradas criadas sem um toque do usuário
         history.forward();
         if (modalOpen) {
             hideModal();
-        } else if (currentScreen !== 'verdict') {
+        } else if (['match', 'playing'].includes(currentScreen)) {
             confirmLeave();
-        } else if (!$('#verdictContinue').prop('disabled')) {
+        } else if (currentScreen === 'verdict' && !$('#verdictContinue').prop('disabled')) {
             continueMatch();
         }
     } else if (currentScreen === 'reveal') {
@@ -162,7 +163,8 @@ function showScreen(name) {
         syncStepper();
     }
     if (name !== currentScreen) {
-        let forward = SCREEN_ORDER.indexOf(name) > SCREEN_ORDER.indexOf(currentScreen);
+        // um novo sorteio é sempre um avanço, mesmo a partir do fim
+        let forward = name === 'drawn' || SCREEN_ORDER.indexOf(name) > SCREEN_ORDER.indexOf(currentScreen);
         $('.screen').hide().removeClass('from-left from-right');
         $('#screen_' + name).addClass(forward ? 'from-right' : 'from-left').show();
         window.scrollTo(0, 0);
@@ -513,12 +515,24 @@ async function startMatch(button) {
     button.disabled = true;
     try {
         if (await drawMatch()) {
-            showScreen('match');
-            showModal("Palavra sorteada!");
+            // no reinício, o modal de confirmação ainda está aberto
+            hideModal();
+            showDrawn();
         }
     } finally {
         button.disabled = false;
     }
+}
+
+// tela de passagem entre o sorteio e os cartões
+function showDrawn() {
+    let drawn = match;
+    showScreen('drawn');
+    setTimeout(() => {
+        if (match === drawn && currentScreen === 'drawn') {
+            showScreen('match');
+        }
+    }, DRAWN_MS);
 }
 
 // Sorteia a partida; devolve false se não for possível

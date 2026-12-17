@@ -4,7 +4,7 @@
 - Root `index.html`: self-contained game list with the intro animation; its theme colors mirror `impostor/style.css`.
 - Static site, no build step. The impostor game lives in `impostor/`: `index.html` (markup), `style.css` and `app.js` (jQuery + Bootstrap from CDN).
 - Where things are in `impostor/` (`Grep` these identifiers and `Read` only that range, not the whole file):
-  - `index.html`: markup only (screens `#screen_home|players|rules|words|match|reveal|playing|verdict|end`, modal)
+  - `index.html`: markup only (screens `#screen_home|players|rules|words|drawn|match|reveal|playing|verdict|end`, modal)
   - `style.css`: `#revealCard`, `.role-impostor`, `.role-civil`, `.template`
   - `app.js`: reveal card `openReveal`, `showSecret`, `hideSecret`, `closeReveal`; navigation `showScreen`, `onPopState`, `SCREEN_DEPTH`; match `startMatch`, `drawMatch`, `drawWord`, `baseWords`; in-game `startPlaying`, `startTimer`, `confirmVote`, `revealVerdict`, `endGame`; packs `PACKS`, `loadPack`, `loadSelectedPacks`; persistence (`localStorage`) `save`, `load`; dialogs `showModal`, `hideModal`
 - Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/app.js`.
