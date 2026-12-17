@@ -29,10 +29,37 @@
     <body onload="start()">
         <main>
             <div id="screen_home" class="screen">
-                <!-- d-grid usa !important e anularia o hide() se ficasse no .screen -->
-                <div class="d-grid gap-3">
-                    <h1 class="app-title text-center my-4">Impostor</h1>
-                    <button type="button" class="btn btn-secondary btn-lg" onclick="showScreen('players')">Jogadores<small id="playersSummary" class="d-block fs-6 opacity-75"></small></button>
+                <div class="d-flex flex-column screen-fill">
+                    <div class="text-center my-auto">
+                        <h1 class="app-title mb-4">Impostor</h1>
+                        <p class="fs-4">Todos leem a mesma palavra, menos o impostor, que só finge que sabe.</p>
+                        <p class="fs-4 fw-bold">Conseguem descobrir quem é antes que ele descubra a palavra?</p>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-lg" onclick="showScreen('howto')">Como jogar</button>
+                        <button type="button" class="btn btn-primary btn-lg" onclick="showScreen('players')">Informar jogadores</button>
+                    </div>
+                </div>
+            </div>
+            <div id="screen_howto" class="screen" style="display:none">
+                <div class="d-flex flex-column screen-fill">
+                    <h1 class="fs-3 text-center mb-3">Como jogar</h1>
+                    <h2 class="fs-5">Comentários</h2>
+                    <p>Depois que todos lerem sua palavra e o jogo for iniciado, um de cada vez faz um comentário sobre a palavra secreta.</p>
+                    <p><b>Civil:</b> mostre aos outros civis que você sabe a palavra, sem deixar o impostor descobri-la.</p>
+                    <p><b>Impostor:</b> comente como se soubesse a palavra, para que os civis não percebam quem você é.</p>
+                    <h2 class="fs-5 mt-2">Votação</h2>
+                    <p>Depois dos comentários, discutam se alguém é o impostor. Havendo consenso, votem na pessoa para eliminá-la. Sem consenso, ninguém precisa ser eliminado.</p>
+                    <p>Combinem antes se haverá um limite de eliminações por rodada.</p>
+                    <h2 class="fs-5 mt-2">Palpite do impostor</h2>
+                    <p>Confiante de que sabe a palavra, o impostor pode, na sua vez, em vez de comentar, dizer: “Eu sou o impostor e a palavra secreta é…”. Se acertar, os impostores vencem. Se errar, está eliminado: registrem a eliminação também no aplicativo.</p>
+                    <h2 class="fs-5 mt-2">Quem vence</h2>
+                    <p><b>Impostores:</b> se o tempo acabar, se um deles acertar a palavra ou se os civis deixarem de ser maioria.</p>
+                    <p><b>Civis:</b> se descobrirem todos os impostores antes de o tempo acabar.</p>
+                    <p class="text-center fs-4 fw-bold my-3">Bom jogo!</p>
+                    <div class="action-bar mt-auto">
+                        <button type="button" class="btn btn-outline-secondary btn-lg w-100" onclick="showScreen('home')">&larr; Voltar</button>
+                    </div>
                 </div>
             </div>
             <form id="screen_players" class="screen" style="display:none">

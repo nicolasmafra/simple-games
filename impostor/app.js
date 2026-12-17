@@ -100,14 +100,13 @@ function plural(count, one, many) {
 
 // subtítulos dos botões
 function syncSummaries() {
-    $('#playersSummary').text(plural(players.length, 'jogador', 'jogadores'));
     $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(customWords().length, 'personalizada', 'personalizadas')}`);
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
-const SCREEN_DEPTH = { home: 0, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, playing: 3, verdict: 3, end: 3 };
+const SCREEN_DEPTH = { home: 0, howto: 1, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, playing: 3, verdict: 3, end: 3 };
 // ordem no fluxo: define de que lado a próxima tela entra
-const SCREEN_ORDER = ['home', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'playing', 'verdict', 'end'];
+const SCREEN_ORDER = ['home', 'howto', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'playing', 'verdict', 'end'];
 const MATCH_SCREENS = ['drawn', 'match', 'reveal', 'playing', 'verdict'];
 let currentScreen = 'home';
 
@@ -151,7 +150,7 @@ function onPopState() {
     } else if (currentScreen === 'reveal') {
         closeReveal();
     } else {
-        showScreen({ players: 'home', rules: 'players', words: 'rules', end: 'home' }[currentScreen]);
+        showScreen({ howto: 'home', players: 'home', rules: 'players', words: 'rules', end: 'home' }[currentScreen]);
     }
 }
 
