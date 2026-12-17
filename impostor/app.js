@@ -662,8 +662,8 @@ function syncTimer() {
 
 function confirmVote(player) {
     let voted = match;
-    showModal(`Votar em <b>${$('<div>').text(player).html()}</b>?`, {
-        okText: "Votar",
+    showModal(`Eliminar <b>${$('<div>').text(player).html()}</b>?`, {
+        okText: "Eliminar",
         cancelText: "Cancelar",
         onOk: () => {
             hideModal();
