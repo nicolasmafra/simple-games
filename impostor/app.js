@@ -664,6 +664,7 @@ function confirmVote(player) {
     let voted = match;
     showModal(`Eliminar <b>${$('<div>').text(player).html()}</b>?`, {
         okText: "Eliminar",
+        danger: true,
         cancelText: "Cancelar",
         onOk: () => {
             hideModal();
@@ -737,10 +738,10 @@ function drawMany(items, count) {
 }
 
 // Com onOk, vira modal de confirmação: ganha o botão de cancelar e o botão principal executa a ação
-function showModal(html, { okText = "OK", cancelText, onOk } = {}) {
+function showModal(html, { okText = "OK", cancelText, onOk, danger = false } = {}) {
     $('.modal-body').html(html);
     $('#modalCancel').text(cancelText).toggle(Boolean(onOk));
-    $('#modalOk').text(okText).off('click').on('click', function () {
+    $('#modalOk').toggleClass('btn-danger', danger).toggleClass('btn-primary', !danger).text(okText).off('click').on('click', function () {
         if (onOk) {
             onOk(this);
         } else {

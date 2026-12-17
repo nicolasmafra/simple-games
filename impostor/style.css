@@ -72,6 +72,15 @@
     --bs-btn-active-border-color: var(--bs-border-color);
     --bs-btn-disabled-border-color: var(--bs-border-color);
 }
+/* ação destrutiva: mesmo vermelho nos dois temas, com contraste para texto branco */
+.btn-danger {
+    --bs-btn-bg: #c62828;
+    --bs-btn-border-color: #c62828;
+    --bs-btn-hover-bg: #a91f1f;
+    --bs-btn-hover-border-color: #a91f1f;
+    --bs-btn-active-bg: #a91f1f;
+    --bs-btn-active-border-color: #a91f1f;
+}
 /* vermelho da paleta, legível nos dois temas */
 .btn-outline-danger {
     --bs-btn-color: rgb(var(--bs-danger-rgb));
