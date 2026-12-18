@@ -14,6 +14,11 @@ const DRAWN_MS = 1400;
 const MIN_PLAYERS = 3;
 // partida atual; null fora dela
 let match = null;
+// dados do link de revelação aberto; só existem na memória e somem depois da leitura
+let linkData = null;
+const LINK_VERSION = 1;
+const LINK_SALT_BYTES = 6;
+const LINK_READ_LIMIT = 50;
 
 function start() {
     $('#screen_players').on("submit", addPlayer);
@@ -58,6 +63,7 @@ function start() {
     $(document).on('visibilitychange', syncWakeLock);
     // na captura: startMatch desabilita o botão antes de o evento subir
     document.addEventListener('click', vibrateOnTap, true);
+    openLinkFromUrl();
 }
 
 // sem suporte no iOS Safari
@@ -104,9 +110,9 @@ function syncSummaries() {
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
-const SCREEN_DEPTH = { home: 0, howto: 1, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, first: 3, playing: 3, verdict: 3, end: 3 };
+const SCREEN_DEPTH = { home: 0, howto: 1, players: 1, rules: 2, words: 3, drawn: 3, match: 3, link: 3, reveal: 4, first: 3, playing: 3, verdict: 3, end: 3 };
 // ordem no fluxo: define de que lado a próxima tela entra
-const SCREEN_ORDER = ['home', 'howto', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'first', 'playing', 'verdict', 'end'];
+const SCREEN_ORDER = ['home', 'link', 'howto', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'first', 'playing', 'verdict', 'end'];
 const MATCH_SCREENS = ['drawn', 'match', 'reveal', 'first', 'playing', 'verdict'];
 let currentScreen = 'home';
 
@@ -135,8 +141,10 @@ function onPopState() {
         return;
     }
     let modalOpen = $('.modal').hasClass('show');
+    // com a leitura pendente, o link não pode ser abandonado sem querer
+    let linkPending = currentScreen === 'link' && linkData !== null;
     // nestas telas o "voltar" não sai direto
-    if (modalOpen || ['drawn', 'match', 'first', 'playing', 'verdict'].includes(currentScreen)) {
+    if (modalOpen || linkPending || ['drawn', 'match', 'first', 'playing', 'verdict'].includes(currentScreen)) {
         // continua na tela: forward() em vez de pushState, pois o Chrome
         // pode pular entradas criadas sem um toque do usuário
         history.forward();
@@ -150,7 +158,7 @@ function onPopState() {
     } else if (currentScreen === 'reveal') {
         closeReveal();
     } else {
-        showScreen({ howto: 'home', players: 'home', rules: 'players', words: 'rules', end: 'home' }[currentScreen]);
+        showScreen({ howto: 'home', players: 'home', rules: 'players', words: 'rules', end: 'home', link: 'home' }[currentScreen]);
     }
 }
 
@@ -472,8 +480,8 @@ function confirmLeave() {
 let reveal = null;
 
 // Abre o cartão do jogador; o segredo só aparece enquanto o dedo estiver pressionado
-function openReveal(player, html, item) {
-    reveal = { player, html, item, seen: false };
+function openReveal(player, html, item, fromLink = false) {
+    reveal = { player, html, item, fromLink, seen: false };
     $('#revealPlayer').text(player);
     hideSecret();
     showScreen('reveal');
@@ -497,13 +505,190 @@ function hideSecret() {
 
 function closeReveal() {
     hideSecret();
-    if (reveal && reveal.seen) {
-        reveal.item.addClass('opacity-50').find('.content').text(`✓ ${reveal.player}`);
-        match.seen.add(reveal.player);
-    }
+    let closed = reveal;
     reveal = null;
-    $('#startBar').toggle(match.seen.size === match.players.length);
+    if (closed?.fromLink) {
+        // leu: os dados somem da memória deste aparelho
+        if (closed.seen) {
+            consumeLink();
+        }
+        showScreen('link');
+        return;
+    }
+    if (closed?.seen) {
+        closed.item.addClass('opacity-50').find('.content').text(`✓ ${closed.player}`);
+        match.seen.add(closed.player);
+    }
+    syncStartBar();
     showScreen('match');
+}
+
+function syncStartBar() {
+    $('#startBar').toggle(match.linkShared || match.seen.size === match.players.length);
+}
+
+function escapeHtml(text) {
+    return $('<div>').text(text).html();
+}
+
+// Texto do cartão: vale para o cartão local e para o link
+function secretHtml(isImpostor, word, hint) {
+    if (isImpostor) {
+        let hintText = hint ? `<div class="mt-4">A palavra dica é:<div class="display-6 fw-bold">${escapeHtml(hint)}</div></div>` : '';
+        return `<div class="fs-4">Você é o <b class="role-impostor">impostor</b>!</div>${hintText}`;
+    }
+    // o CSS dimensiona a fonte pelo maior trecho sem quebra da palavra
+    let wordLength = Math.max(...word.split(/[\s-]+/).map(part => part.length));
+    return `<div class="fs-4">Você é <b class="role-civil">civil</b>.</div><div class="mt-4">A palavra secreta é:<div class="secret-word" style="--len: ${wordLength}">${escapeHtml(word)}</div></div>`;
+}
+
+// ---- Link de revelação: cada jogador lê o próprio papel no próprio aparelho ----
+
+// Ofuscação, não criptografia: só impede de ler o conteúdo a olho nu na URL.
+// Fluxo de bytes (xorshift32) semeado pelo sal aleatório de cada link.
+function xorBytes(bytes, salt) {
+    let state = 0x811c9dc5;
+    for (const byte of salt) {
+        state = Math.imul(state ^ byte, 16777619);
+    }
+    state = state || 1;
+    return bytes.map(byte => {
+        state ^= state << 13;
+        state ^= state >>> 17;
+        state ^= state << 5;
+        return byte ^ (state & 255);
+    });
+}
+
+function toBase64Url(bytes) {
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(text) {
+    return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+}
+
+function buildLink() {
+    let { roster, word, hint, impostors } = match;
+    let salt = crypto.getRandomValues(new Uint8Array(LINK_SALT_BYTES));
+    // impostores por posição na lista, não por nome
+    let payload = [LINK_VERSION, roster, word, hint, impostors.map(p => roster.indexOf(p))];
+    let body = xorBytes(new TextEncoder().encode(JSON.stringify(payload)), salt);
+    return `${location.href.replace(/[?#].*$/, '')}#r=${toBase64Url(new Uint8Array([...salt, ...body]))}`;
+}
+
+// A URL é dado não confiável: valida tudo e lança erro se algo estiver fora do formato
+function parseLink(token) {
+    let bytes = fromBase64Url(token);
+    let salt = bytes.slice(0, LINK_SALT_BYTES);
+    let json = new TextDecoder('utf-8', { fatal: true }).decode(xorBytes(bytes.slice(LINK_SALT_BYTES), salt));
+    let [version, players, word, hint, impostors] = JSON.parse(json);
+    let valid = version === LINK_VERSION
+        && Array.isArray(players) && players.length > 0 && players.every(p => typeof p === 'string')
+        && typeof word === 'string' && typeof hint === 'string'
+        && Array.isArray(impostors) && impostors.every(i => Number.isInteger(i) && i >= 0 && i < players.length);
+    if (!valid) {
+        throw new Error('Link fora do formato');
+    }
+    return { id: toBase64Url(salt), players, word, hint, impostors };
+}
+
+// ids dos links já lidos neste aparelho: impede reabrir o mesmo link depois da leitura
+function readLinks() {
+    try {
+        return JSON.parse(localStorage.getItem("readLinks")) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function openLinkFromUrl() {
+    let token = new URLSearchParams(location.hash.slice(1)).get('r');
+    if (token === null) {
+        return;
+    }
+    // tira os dados da URL: a partir daqui só existem na memória desta página
+    history.replaceState(history.state, '', location.pathname + location.search);
+    let data;
+    try {
+        data = parseLink(token);
+    } catch (error) {
+        console.error(error);
+        showModal("Link inválido ou incompleto. Peça para enviarem de novo.");
+        return;
+    }
+    if (readLinks().includes(data.id)) {
+        showModal("Este link já foi lido neste aparelho.");
+        return;
+    }
+    linkData = data;
+    renderLink();
+    showScreen('link');
+}
+
+function renderLink() {
+    let list = $('#linkPlayers').empty();
+    $('#linkPending').toggle(linkData !== null);
+    $('#linkDone, #linkDoneBar').toggle(linkData === null);
+    linkData?.players.forEach((player, index) => {
+        $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
+            .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
+            .append($('<span class="text-break">').text(player))
+            .on('click', () => confirmLinkPlayer(index))
+            .appendTo(list);
+    });
+}
+
+function confirmLinkPlayer(index) {
+    let player = linkData.players[index];
+    showModal(`Você é <b>${escapeHtml(player)}</b>?<div class="text-body-secondary mt-2">Só dá para ler uma vez.</div>`, {
+        okText: "Sim, sou eu",
+        cancelText: "Não",
+        onOk: () => {
+            hideModal();
+            if (linkData) {
+                openReveal(player, secretHtml(linkData.impostors.includes(index), linkData.word, linkData.hint), null, true);
+            }
+        }
+    });
+}
+
+// apaga os dados da memória e marca o link como lido neste aparelho
+function consumeLink() {
+    localStorage.setItem("readLinks", JSON.stringify([...readLinks(), linkData.id].slice(-LINK_READ_LIMIT)));
+    linkData = null;
+    renderLink();
+}
+
+async function shareLink() {
+    let url = buildLink();
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: 'Impostor', text: 'Abra, toque no seu nome e leia em segredo. Só dá para ler uma vez.', url });
+            linkShared();
+            return;
+        } catch (error) {
+            // fechar a folha de compartilhamento não é erro
+            if (error.name === 'AbortError') {
+                return;
+            }
+            console.debug(error);
+        }
+    }
+    try {
+        await navigator.clipboard.writeText(url);
+        showModal("Link copiado! Envie para os jogadores.");
+    } catch (error) {
+        console.debug(error);
+        showModal(`Copie o link e envie aos jogadores:<input readonly class="form-control mt-3" value="${url}" onfocus="this.select()">`);
+    }
+    linkShared();
+}
+
+// com o link enviado, ninguém precisa ver o cartão neste aparelho para iniciar
+function linkShared() {
+    match.linkShared = true;
+    syncStartBar();
 }
 
 async function startMatch(button) {
@@ -557,9 +742,6 @@ async function drawMatch() {
     let impostors = debugImpostor ? [debugImpostor] : drawMany([...players], impostorCount);
 
     let { word, hint } = drawWord();
-    // o CSS dimensiona a fonte pelo maior trecho sem quebra da palavra
-    let wordLength = Math.max(...word.split(/[\s-]+/).map(part => part.length));
-    let hintText = hint ? `<div class="mt-4">A palavra dica é:<div class="display-6 fw-bold">${hint}</div></div>` : '';
 
     // rotação cíclica: mantém a ordem da roda, mas varia quem começa
     let offset = Math.floor(Math.random() * players.length);
@@ -568,10 +750,14 @@ async function drawMatch() {
     stopTimer();
     match = {
         word,
+        hint,
+        // ordem dos cartões e do link, que não revela quem começa
+        roster: [...players],
         players: rotated,
         impostors,
         eliminated: new Set(),
         seen: new Set(),
+        linkShared: false,
         // null: sem contagem regressiva
         remainingMs: timerEnabled ? timerMinutes * 60000 : null,
         deadline: null,
@@ -585,10 +771,8 @@ async function drawMatch() {
         let resultItem = $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
             .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
             .append($('<span class="content text-break">').text(player));
-        let secretHtml = isImpostor
-            ? `<div class="fs-4">Você é o <b class="role-impostor">impostor</b>!</div>${hintText}`
-            : `<div class="fs-4">Você é <b class="role-civil">civil</b>.</div><div class="mt-4">A palavra secreta é:<div class="secret-word" style="--len: ${wordLength}">${word}</div></div>`;
-        resultItem.on('click', () => openReveal(player, secretHtml, resultItem));
+        let html = secretHtml(isImpostor, word, hint);
+        resultItem.on('click', () => openReveal(player, html, resultItem));
         resultContainer.append(resultItem);
     });
     syncWordCounter();
