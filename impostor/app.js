@@ -16,6 +16,8 @@ const MIN_PLAYERS = 3;
 let match = null;
 // dados do link de revelação aberto; só existem na memória e somem depois da leitura
 let linkData = null;
+// a página foi aberta por um link: não há "início" a que voltar
+let openedFromLink = false;
 const LINK_VERSION = 1;
 const LINK_SALT_BYTES = 6;
 const LINK_READ_LIMIT = 50;
@@ -141,10 +143,8 @@ function onPopState() {
         return;
     }
     let modalOpen = $('.modal').hasClass('show');
-    // com a leitura pendente, o link não pode ser abandonado sem querer
-    let linkPending = currentScreen === 'link' && linkData !== null;
     // nestas telas o "voltar" não sai direto
-    if (modalOpen || linkPending || ['drawn', 'match', 'first', 'playing', 'verdict'].includes(currentScreen)) {
+    if (modalOpen || currentScreen === 'link' || ['drawn', 'match', 'first', 'playing', 'verdict'].includes(currentScreen)) {
         // continua na tela: forward() em vez de pushState, pois o Chrome
         // pode pular entradas criadas sem um toque do usuário
         history.forward();
@@ -158,7 +158,7 @@ function onPopState() {
     } else if (currentScreen === 'reveal') {
         closeReveal();
     } else {
-        showScreen({ howto: 'home', players: 'home', rules: 'players', words: 'rules', end: 'home', link: 'home' }[currentScreen]);
+        showScreen({ howto: openedFromLink ? 'link' : 'home', players: 'home', rules: 'players', words: 'rules', end: 'home' }[currentScreen]);
     }
 }
 
@@ -622,14 +622,20 @@ function openLinkFromUrl() {
         return;
     }
     linkData = data;
+    openedFromLink = true;
     renderLink();
     showScreen('link');
+}
+
+// "Voltar" das regras: quem veio por link volta ao link, não ao início
+function leaveHowto() {
+    showScreen(openedFromLink ? 'link' : 'home');
 }
 
 function renderLink() {
     let list = $('#linkPlayers').empty();
     $('#linkPending').toggle(linkData !== null);
-    $('#linkDone, #linkDoneBar').toggle(linkData === null);
+    $('#linkDone').toggle(linkData === null);
     linkData?.players.forEach((player, index) => {
         $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
             .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
