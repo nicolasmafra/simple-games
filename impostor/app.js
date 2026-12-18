@@ -104,10 +104,10 @@ function syncSummaries() {
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
-const SCREEN_DEPTH = { home: 0, howto: 1, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, playing: 3, verdict: 3, end: 3 };
+const SCREEN_DEPTH = { home: 0, howto: 1, players: 1, rules: 2, words: 3, drawn: 3, match: 3, reveal: 4, first: 3, playing: 3, verdict: 3, end: 3 };
 // ordem no fluxo: define de que lado a próxima tela entra
-const SCREEN_ORDER = ['home', 'howto', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'playing', 'verdict', 'end'];
-const MATCH_SCREENS = ['drawn', 'match', 'reveal', 'playing', 'verdict'];
+const SCREEN_ORDER = ['home', 'howto', 'players', 'rules', 'words', 'drawn', 'match', 'reveal', 'first', 'playing', 'verdict', 'end'];
+const MATCH_SCREENS = ['drawn', 'match', 'reveal', 'first', 'playing', 'verdict'];
 let currentScreen = 'home';
 
 function historyDepth() {
@@ -136,13 +136,13 @@ function onPopState() {
     }
     let modalOpen = $('.modal').hasClass('show');
     // nestas telas o "voltar" não sai direto
-    if (modalOpen || ['drawn', 'match', 'playing', 'verdict'].includes(currentScreen)) {
+    if (modalOpen || ['drawn', 'match', 'first', 'playing', 'verdict'].includes(currentScreen)) {
         // continua na tela: forward() em vez de pushState, pois o Chrome
         // pode pular entradas criadas sem um toque do usuário
         history.forward();
         if (modalOpen) {
             hideModal();
-        } else if (['match', 'playing'].includes(currentScreen)) {
+        } else if (['match', 'first', 'playing'].includes(currentScreen)) {
             confirmLeave();
         } else if (currentScreen === 'verdict' && !$('#verdictContinue').prop('disabled')) {
             continueMatch();
@@ -578,7 +578,8 @@ async function drawMatch() {
         interval: null,
     };
 
-    rotated.forEach(player => {
+    // cartões na ordem original, para não revelar quem começa
+    players.forEach(player => {
         let isImpostor = impostors.includes(player);
 
         let resultItem = $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
@@ -597,6 +598,24 @@ async function drawMatch() {
 
 function remainingImpostors() {
     return match.impostors.filter(p => !match.eliminated.has(p)).length;
+}
+
+function showFirstPlayer() {
+    let drawn = match;
+    $('#firstSuspense').show();
+    $('#firstPlayer').text(match.players[0]).hide();
+    $('#firstStart').prop('disabled', true);
+    showScreen('first');
+    navigator.vibrate?.([80, 400, 80, 400, 80, 400, 80]);
+    setTimeout(() => {
+        if (match !== drawn || currentScreen !== 'first') {
+            return;
+        }
+        $('#firstSuspense').hide();
+        $('#firstPlayer').show();
+        $('#firstStart').prop('disabled', false);
+        navigator.vibrate?.(300);
+    }, SUSPENSE_MS);
 }
 
 function startPlaying() {
