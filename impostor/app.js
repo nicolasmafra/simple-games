@@ -1,10 +1,13 @@
 // pacotes disponíveis: cada id corresponde a ../common/words/<id>.json
-const PACKS = { comum: "Comum", biblia: "Bíblia", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas" };
+const PACKS = { comum: "Comum", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia" };
+// desabilitados por padrão
+const OFF_BY_DEFAULT_PACKS = ["biblia"];
 let loadedPacks = {};
-let selectedPacks = Object.keys(PACKS);
+// a seleção de pacotes e o uso das palavras personalizadas não são salvos: F5 volta ao padrão
+let selectedPacks = Object.keys(PACKS).filter(id => !OFF_BY_DEFAULT_PACKS.includes(id));
 let words = [];
 let players = [];
-let useCustomWords = true;
+let useCustomWords = false;
 let usedWords = [];
 let timerEnabled = false;
 let timerMinutes = 5;
@@ -431,10 +434,8 @@ function syncPlayerList() {
 
 function save() {
     localStorage.setItem("words", JSON.stringify(words));
-    localStorage.setItem("selectedPacks", JSON.stringify(selectedPacks));
     localStorage.setItem("impostorCount", $('[name="impostorCount"]').val());
     localStorage.setItem("players", JSON.stringify(players));
-    localStorage.setItem("useCustomWords", JSON.stringify(useCustomWords));
     localStorage.setItem("usedWords", JSON.stringify(usedWords));
     localStorage.setItem("timerEnabled", JSON.stringify(timerEnabled));
     localStorage.setItem("timerMinutes", JSON.stringify(timerMinutes));
@@ -452,9 +453,9 @@ function load() {
     if (impostorCount) {
         $('[name="impostorCount"]').val(impostorCount);
     }
-    selectedPacks = (JSON.parse(localStorage.getItem("selectedPacks")) || Object.keys(PACKS))
-        .filter(id => id in PACKS);
-    useCustomWords = JSON.parse(localStorage.getItem("useCustomWords")) ?? true;
+    // chaves antigas: a seleção deixou de ser salva
+    localStorage.removeItem("selectedPacks");
+    localStorage.removeItem("useCustomWords");
     usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
     timerEnabled = JSON.parse(localStorage.getItem("timerEnabled")) ?? false;
     timerMinutes = JSON.parse(localStorage.getItem("timerMinutes")) || 5;
