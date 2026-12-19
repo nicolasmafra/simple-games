@@ -110,7 +110,16 @@ function plural(count, one, many) {
 
 // subtítulos dos botões
 function syncSummaries() {
-    $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(customWords().length, 'personalizada', 'personalizadas')}`);
+    $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(totalWords(), 'palavra', 'palavras')}`);
+}
+
+// palavras distintas dos pacotes marcados (já carregados) e das personalizadas
+function totalWords() {
+    let all = new Set(customWords().map(e => e.word));
+    selectedPacks
+        .filter(id => loadedPacks[id])
+        .forEach(id => Object.values(loadedPacks[id]).forEach(list => Object.keys(list).forEach(w => all.add(w))));
+    return all.size;
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
@@ -303,6 +312,7 @@ async function loadPack(id) {
             throw new Error(`Pacote ${id}: HTTP ${response.status}`);
         }
         loadedPacks[id] = await response.json();
+        syncSummaries();
     }
 }
 
