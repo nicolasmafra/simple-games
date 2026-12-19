@@ -1,0 +1,42 @@
+{
+  "packageId": "io.github.nicolasmafra.impostor",
+  "host": "nicolasmafra.github.io",
+  "name": "Impostor",
+  "launcherName": "Impostor",
+  "display": "standalone",
+  "themeColor": "#faf8f5",
+  "themeColorDark": "#14121c",
+  "navigationColor": "#faf8f5",
+  "navigationColorDark": "#14121c",
+  "navigationDividerColor": "#faf8f5",
+  "navigationDividerColorDark": "#14121c",
+  "backgroundColor": "#14121c",
+  "enableNotifications": false,
+  "startUrl": "/simple-games/impostor/",
+  "iconUrl": "https://nicolasmafra.github.io/simple-games/impostor/icons/icon-512.png",
+  "maskableIconUrl": "https://nicolasmafra.github.io/simple-games/impostor/icons/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1.0.0",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://nicolasmafra.github.io/simple-games/impostor/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://nicolasmafra.github.io/simple-games/impostor/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

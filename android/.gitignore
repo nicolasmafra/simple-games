@@ -1,0 +1,9 @@
+# Projeto Gradle gerado pelo Bubblewrap (reproduzível a partir de twa-manifest.json)
+*
+!.gitignore
+!README.md
+!twa-manifest.json
+!assetlinks.json
+# Chaves de assinatura: NUNCA versionar (repositório público)
+*.keystore
+*.jks
