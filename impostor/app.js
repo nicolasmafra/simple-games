@@ -1,22 +1,14 @@
-// pacotes disponíveis: cada id corresponde a ../common/words/<id>.json
-const PACKS = { comum: "Comum", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia" };
-// desabilitados por padrão
-const OFF_BY_DEFAULT_PACKS = ["biblia"];
-let loadedPacks = {};
-// a seleção de pacotes e o uso das palavras personalizadas não são salvos: F5 volta ao padrão
-let selectedPacks = Object.keys(PACKS).filter(id => !OFF_BY_DEFAULT_PACKS.includes(id));
-let words = [];
-let players = [];
-let useCustomWords = false;
-let usedWords = [];
-let timerEnabled = false;
-let timerMinutes = 5;
-const MAX_TIMER_MINUTES = 60;
+// Interface do jogo. O estado e as regras ficam em host.js (ver HOST.md): aqui só há telas, eventos e animações.
+let host;
 const SUSPENSE_MS = 3000;
 const DRAWN_MS = 1400;
-const MIN_PLAYERS = 3;
-// partida atual; null fora dela
-let match = null;
+// mensagens dos erros de host.startMatch
+const START_ERRORS = {
+    NOT_ENOUGH_PLAYERS: "Adicione mais jogadores",
+    TOO_MANY_IMPOSTORS: "Deve haver menos impostores que civis",
+    PACKS_LOAD_FAILED: "Não foi possível carregar as palavras. Verifique a conexão.",
+    NO_WORDS: "Antes adicione alguma palavra ou marque um pacote",
+};
 // dados do link de revelação aberto; só existem na memória e somem depois da leitura
 let linkData = null;
 // a página foi aberta por um link: não há "início" a que voltar
@@ -25,21 +17,21 @@ const LINK_VERSION = 1;
 const LINK_READ_LIMIT = 50;
 
 function start() {
+    host = new Host();
     $('#screen_players').on("submit", addPlayer);
     $('#screen_words').on("submit", addWord);
-    load();
+    syncPlayerList();
+    syncWordCounter();
     renderPackList();
     loadSelectedPacks();
     $('#useCustomWords').on('change', function () {
-        useCustomWords = this.checked;
+        host.setUseCustomWords(this.checked);
         syncCustomWords();
-        save();
     });
     syncCustomWords();
     $('#timerEnabled').on('change', function () {
-        timerEnabled = this.checked;
+        host.setTimerEnabled(this.checked);
         syncTimerSettings();
-        save();
     });
     syncTimerSettings();
     syncStepper();
@@ -110,16 +102,7 @@ function plural(count, one, many) {
 
 // subtítulos dos botões
 function syncSummaries() {
-    $('#wordsSummary').text(`${plural(selectedPacks.length, 'pacote', 'pacotes')} · ${plural(totalWords(), 'palavra', 'palavras')}`);
-}
-
-// palavras distintas dos pacotes marcados (já carregados) e das personalizadas
-function totalWords() {
-    let all = new Set(customWords().map(e => e.word));
-    selectedPacks
-        .filter(id => loadedPacks[id])
-        .forEach(id => Object.values(loadedPacks[id]).forEach(list => Object.keys(list).forEach(w => all.add(w))));
-    return all.size;
+    $('#wordsSummary').text(`${plural(host.getWordPackages().length, 'pacote', 'pacotes')} · ${plural(host.countWords(), 'palavra', 'palavras')}`);
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
@@ -198,41 +181,36 @@ function showScreen(name) {
 }
 
 function syncTimerSettings() {
-    $('#timerEnabled').prop('checked', timerEnabled);
-    $('#timerSettings').toggle(timerEnabled);
-    $('#timerMinutes').val(timerMinutes);
-    $('#timerMinus').prop('disabled', timerMinutes <= 1);
-    $('#timerPlus').prop('disabled', timerMinutes >= MAX_TIMER_MINUTES);
+    let enabled = host.isTimerEnabled();
+    let minutes = host.getMatchDuration();
+    $('#timerEnabled').prop('checked', enabled);
+    $('#timerSettings').toggle(enabled);
+    $('#timerMinutes').val(minutes);
+    $('#timerMinus').prop('disabled', minutes <= 1);
+    $('#timerPlus').prop('disabled', minutes >= Host.MAX_MATCH_MINUTES);
 }
 
 function stepTimer(delta) {
-    timerMinutes = Math.min(MAX_TIMER_MINUTES, Math.max(1, timerMinutes + delta));
+    host.setMatchDuration(host.getMatchDuration() + delta);
     syncTimerSettings();
-    save();
-}
-
-// impostores precisam ser menos que os civis
-function tooManyImpostors(count) {
-    return count * 2 >= players.length;
 }
 
 // o máximo só limita o "+": um valor salvo maior não é alterado sozinho, mas bloqueia o sorteio
 function syncStepper() {
-    let count = parseInt($('[name="impostorCount"]').val()) || 0;
+    let count = host.getImpostorCount();
+    $('[name="impostorCount"]').val(count);
     $('#impostorMinus').prop('disabled', count <= 1);
-    $('#impostorPlus').prop('disabled', tooManyImpostors(count + 1));
+    $('#impostorPlus').prop('disabled', host.tooManyImpostors(count + 1));
 
-    let fewPlayers = players.length < MIN_PLAYERS;
+    let fewPlayers = host.getPlayers().length < Host.MIN_PLAYERS;
     $('#playersNext').prop('disabled', fewPlayers).html(fewPlayers ? 'Poucos jogadores' : 'Avançar &rarr;');
-    let blocked = tooManyImpostors(count);
+    let blocked = host.tooManyImpostors(count);
     $('#drawButton').prop('disabled', blocked).text(blocked ? 'Muitos impostores' : 'Sortear');
 }
 
 function stepImpostors(delta) {
-    let count = parseInt($('[name="impostorCount"]').val()) || 0;
-    $('[name="impostorCount"]').val(Math.max(1, count + delta));
+    host.setImpostorCount(Math.max(1, host.getImpostorCount() + delta));
     syncStepper();
-    save();
 }
 
 // Iniciais (primeiro e último nome) em um círculo com cor derivada do nome
@@ -254,13 +232,11 @@ function addPlayer(event) {
     let element = $('[name="newPlayer"]');
     let newPlayer = element.val();
     element.val('');
-    if (!newPlayer || players.includes(newPlayer)) {
+    if (!host.addPlayer(newPlayer)) {
         return;
     }
-    players.push(newPlayer);
 
     syncPlayerList();
-    save();
     // o rodapé fixo cobriria o nome recém-adicionado
     window.scrollTo(0, document.body.scrollHeight);
 }
@@ -278,12 +254,8 @@ function confirmRemovePlayer(dom) {
 }
 
 function removePlayer(dom) {
-    let element = $(dom);
-    let player = element.data('player');
-    let index = players.indexOf(player);
-    players.splice(index, 1);
+    host.removePlayer($(dom).data('player'));
     syncPlayerList();
-    save();
 }
 
 function addWord(event) {
@@ -291,35 +263,21 @@ function addWord(event) {
 
     let wordElement = $('[name="newWord"]');
     let hintElement = $('[name="newHint"]');
-    let word = wordElement.val().trim();
-    let hint = hintElement.val().trim();
-    if (!word || !hint) {
+    if (!host.addCustomWord(wordElement.val(), hintElement.val())) {
         // o botão é fixo: o foco leva até o campo que falta, mesmo fora da tela
-        (word ? hintElement : wordElement).trigger('focus');
+        (wordElement.val().trim() ? hintElement : wordElement).trigger('focus');
         return;
     }
-    words.push({ word, hint });
     wordElement.val('').trigger('focus');
     hintElement.val('');
     syncWordCounter();
-    save();
-}
-
-async function loadPack(id) {
-    if (!loadedPacks[id]) {
-        let response = await fetch(`../common/words/${id}.json`);
-        if (!response.ok) {
-            throw new Error(`Pacote ${id}: HTTP ${response.status}`);
-        }
-        loadedPacks[id] = await response.json();
-        syncSummaries();
-    }
 }
 
 // Carrega o que falta dos pacotes marcados; devolve false se algum falhar
 async function loadSelectedPacks() {
     try {
-        await Promise.all(selectedPacks.map(loadPack));
+        await host.loadWordPackages();
+        syncSummaries();
         return true;
     } catch (error) {
         console.error(error);
@@ -329,15 +287,14 @@ async function loadSelectedPacks() {
 }
 
 function setSelectedPacks(ids) {
-    selectedPacks = ids;
-    Object.keys(PACKS).forEach(id => $(`#pack_${id}`).prop('checked', ids.includes(id)));
+    host.setWordPackages(ids);
+    Object.keys(Host.PACKS).forEach(id => $(`#pack_${id}`).prop('checked', ids.includes(id)));
     syncToggleAll();
-    save();
     loadSelectedPacks();
 }
 
 function allPacksSelected() {
-    return selectedPacks.length === Object.keys(PACKS).length;
+    return host.getWordPackages().length === Object.keys(Host.PACKS).length;
 }
 
 function syncToggleAll() {
@@ -345,30 +302,30 @@ function syncToggleAll() {
 }
 
 function toggleAllPacks() {
-    setSelectedPacks(allPacksSelected() ? [] : Object.keys(PACKS));
+    setSelectedPacks(allPacksSelected() ? [] : Object.keys(Host.PACKS));
 }
 
 // contagem de palavras de cada pacote; se o pacote não carregar, fica em branco
 function syncPackCounts() {
-    Object.keys(PACKS).forEach(async id => {
+    Object.keys(Host.PACKS).forEach(async id => {
         try {
-            await loadPack(id);
+            await host.loadWordPackage(id);
         } catch (error) {
             console.error(error);
             return;
         }
-        let count = new Set(Object.values(loadedPacks[id]).flatMap(list => Object.keys(list))).size;
-        $(`#count_${id}`).text(plural(count, 'palavra', 'palavras'));
+        $(`#count_${id}`).text(plural(host.getPackWordCount(id), 'palavra', 'palavras'));
+        syncSummaries();
     });
 }
 
 function renderPackList() {
-    Object.entries(PACKS).forEach(([id, name]) => {
+    Object.entries(Host.PACKS).forEach(([id, name]) => {
         let checkbox = $('<input type="checkbox" role="switch" class="form-check-input m-0">')
             .attr('id', `pack_${id}`)
-            .prop('checked', selectedPacks.includes(id))
+            .prop('checked', host.getWordPackages().includes(id))
             .on('change', function () {
-                let others = selectedPacks.filter(p => p !== id);
+                let others = host.getWordPackages().filter(p => p !== id);
                 setSelectedPacks(this.checked ? [...others, id] : others);
             });
         let text = $('<span class="flex-grow-1">').text(name)
@@ -383,47 +340,16 @@ function renderPackList() {
 }
 
 function syncCustomWords() {
-    $('#useCustomWords').prop('checked', useCustomWords);
-    $('#customWords, #addWordBar').toggle(useCustomWords);
-}
-
-function customWords() {
-    return useCustomWords ? words : [];
-}
-
-// Palavras ({ word, hint }) dos pacotes marcados, sem repetir até esgotar o conjunto
-function baseWords() {
-    let lists = selectedPacks
-        .filter(id => loadedPacks[id])
-        .flatMap(id => Object.values(loadedPacks[id]));
-    // o Map elimina palavras repetidas entre listas
-    let selected = [...new Map(lists.flatMap(list => Object.entries(list)))]
-        .map(([word, hint]) => ({ word, hint }));
-    let unused = selected.filter(e => !usedWords.includes(e.word));
-    if (unused.length == 0) {
-        usedWords = usedWords.filter(w => !selected.some(e => e.word === w));
-        return selected;
-    }
-    return unused;
-}
-
-function drawWord() {
-    let custom = customWords();
-    let base = baseWords().filter(e => !custom.some(c => c.word === e.word));
-    let entry = draw([...custom, ...base]);
-    let index = custom.indexOf(entry);
-    if (index >= 0) {
-        words.splice(index, 1);
-    }
-    usedWords.push(entry.word);
-    return entry;
+    $('#useCustomWords').prop('checked', host.getUseCustomWords());
+    $('#customWords, #addWordBar').toggle(host.getUseCustomWords());
 }
 
 function syncWordCounter() {
-    $("#wordCounter").text(words.length);
+    $("#wordCounter").text(host.getCustomWordCount());
 }
 
 function syncPlayerList() {
+    let players = host.getPlayers();
     let container = $('#playerList');
     container.find('.item').remove();
     if (players.length == 0) {
@@ -440,40 +366,6 @@ function syncPlayerList() {
         container.append(resultItem);
     });
     syncStepper();
-}
-
-function save() {
-    localStorage.setItem("words", JSON.stringify(words));
-    localStorage.setItem("impostorCount", $('[name="impostorCount"]').val());
-    localStorage.setItem("players", JSON.stringify(players));
-    localStorage.setItem("usedWords", JSON.stringify(usedWords));
-    localStorage.setItem("timerEnabled", JSON.stringify(timerEnabled));
-    localStorage.setItem("timerMinutes", JSON.stringify(timerMinutes));
-}
-
-function load() {
-    let savedWords = localStorage.getItem("words");
-    if (savedWords) {
-        // palavras salvas antes das dicas são strings: ficam sem dica
-        words = JSON.parse(savedWords)
-            .map(w => typeof w === 'string' ? { word: w, hint: '' } : w);
-        syncWordCounter();
-    }
-    let impostorCount = localStorage.getItem("impostorCount");
-    if (impostorCount) {
-        $('[name="impostorCount"]').val(impostorCount);
-    }
-    // chaves antigas: a seleção deixou de ser salva
-    localStorage.removeItem("selectedPacks");
-    localStorage.removeItem("useCustomWords");
-    usedWords = JSON.parse(localStorage.getItem("usedWords")) || [];
-    timerEnabled = JSON.parse(localStorage.getItem("timerEnabled")) ?? false;
-    timerMinutes = JSON.parse(localStorage.getItem("timerMinutes")) || 5;
-    let savedPlayers = localStorage.getItem("players");
-    if (savedPlayers) {
-        players = JSON.parse(savedPlayers);
-        syncPlayerList();
-    }
 }
 
 function confirmLeave() {
@@ -527,14 +419,14 @@ function closeReveal() {
     }
     if (closed?.seen) {
         closed.item.addClass('opacity-50').find('.content').text(`✓ ${closed.player}`);
-        match.seen.add(closed.player);
+        host.markSeen(closed.player);
     }
     syncStartBar();
     showScreen('match');
 }
 
 function syncStartBar() {
-    $('#startBar').toggle(match.linkShared || match.seen.size === match.players.length);
+    $('#startBar').toggle(host.isReadyToStart());
 }
 
 function escapeHtml(text) {
@@ -557,7 +449,7 @@ function secretHtml(isImpostor, word, hint) {
 // Codificação, decodificação e QR code ficam em ../common/share.js
 
 function buildLink() {
-    let { roster, word, hint, impostors } = match;
+    let { roster, word, hint, impostors } = host.getShareData();
     // impostores por posição na lista, não por nome
     return Share.buildUrl([LINK_VERSION, roster, word, hint, impostors.map(p => roster.indexOf(p))]);
 }
@@ -690,7 +582,7 @@ async function shareLink(url) {
 
 // com o link enviado, ninguém precisa ver o cartão neste aparelho para iniciar
 function linkShared() {
-    match.linkShared = true;
+    host.markLinkShared();
     syncStartBar();
 }
 
@@ -707,95 +599,70 @@ async function startMatch(button) {
 
 // tela de passagem entre o sorteio e os cartões
 function showDrawn() {
-    let drawn = match;
+    let drawn = host.getMatchId();
     showScreen('drawn');
     setTimeout(() => {
-        if (match === drawn && currentScreen === 'drawn') {
+        if (host.getMatchId() === drawn && currentScreen === 'drawn') {
             showScreen('match');
         }
     }, DRAWN_MS);
 }
 
-// Sorteia a partida; devolve false se não for possível
+// Sorteia a partida e monta os cartões; devolve false se não for possível
 async function drawMatch() {
     let resultContainer = $("#result");
     resultContainer.empty();
     $('#startBar').hide();
 
-    let impostorCount = parseInt($('[name="impostorCount"]').val());
-
-    if (players.length < MIN_PLAYERS) {
-        showModal("Adicione mais jogadores");
+    try {
+        await host.startMatch(onMatchEvent);
+    } catch (error) {
+        if (!(error instanceof HostError) || !START_ERRORS[error.code]) {
+            throw error;
+        }
+        if (error.code === 'PACKS_LOAD_FAILED') {
+            console.error(error);
+        }
+        showModal(START_ERRORS[error.code]);
         return false;
     }
-    if (tooManyImpostors(impostorCount)) {
-        showModal("Deve haver menos impostores que civis");
-        return false;
-    }
-    if (!await loadSelectedPacks()) {
-        return false;
-    }
-    if (customWords().length == 0 && baseWords().length == 0) {
-        showModal("Antes adicione alguma palavra ou marque um pacote");
-        return false;
-    }
-
-    // debug: um jogador chamado "impostor" é sempre o único impostor
-    let debugImpostor = players.find(p => p.trim().toLowerCase() === 'impostor');
-    let impostors = debugImpostor ? [debugImpostor] : drawMany([...players], impostorCount);
-
-    let { word, hint } = drawWord();
-
-    // rotação cíclica: mantém a ordem da roda, mas varia quem começa
-    let offset = Math.floor(Math.random() * players.length);
-    let rotated = [...players.slice(offset), ...players.slice(0, offset)];
-
-    stopTimer();
-    match = {
-        word,
-        hint,
-        // ordem dos cartões e do link, que não revela quem começa
-        roster: [...players],
-        players: rotated,
-        impostors,
-        eliminated: new Set(),
-        seen: new Set(),
-        linkShared: false,
-        // null: sem contagem regressiva
-        remainingMs: timerEnabled ? timerMinutes * 60000 : null,
-        deadline: null,
-        interval: null,
-    };
 
     // cartões na ordem original, para não revelar quem começa
-    players.forEach(player => {
-        let isImpostor = impostors.includes(player);
-
+    host.getMatchRoster().forEach(player => {
         let resultItem = $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
             .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
             .append($('<span class="content text-break">').text(player));
-        let html = secretHtml(isImpostor, word, hint);
-        resultItem.on('click', () => openReveal(player, html, resultItem));
+        resultItem.on('click', () => openReveal(player, localSecretHtml(player), resultItem));
         resultContainer.append(resultItem);
     });
     syncWordCounter();
-    save();
     return true;
 }
 
-function remainingImpostors() {
-    return match.impostors.filter(p => !match.eliminated.has(p)).length;
+// Cartão deste aparelho: o Host só diz ao jogador o que ele pode saber
+function localSecretHtml(player) {
+    let { role, word, hint } = host.checkWord(player);
+    return secretHtml(role === 'impostor', word, hint);
+}
+
+// eventos da partida, vindos do Host
+function onMatchEvent(event) {
+    if (event.type === 'timerEnd' && event.matchId === host.getMatchId()) {
+        navigator.vibrate?.([200, 100, 200]);
+        hideModal();
+        endGame();
+    }
 }
 
 function showFirstPlayer() {
-    let drawn = match;
+    let drawn = host.getMatchId();
     $('#firstSuspense').show();
-    $('#firstPlayer').text(match.players[0]).hide();
+    $('#firstPlayer').text(host.getMatchPlayerOrder()[0]).hide();
     $('#firstStart').prop('disabled', true);
     showScreen('first');
     navigator.vibrate?.([80, 400, 80, 400, 80, 400, 80]);
     setTimeout(() => {
-        if (match !== drawn || currentScreen !== 'first') {
+        if (host.getMatchId() !== drawn || currentScreen !== 'first') {
             return;
         }
         $('#firstSuspense').hide();
@@ -812,62 +679,52 @@ function startPlaying() {
 }
 
 function renderPlaying() {
-    let count = remainingImpostors();
+    let count = host.getRemainingImpostors();
     $('#remaining').text(count === 1 ? 'Resta 1 impostor' : `Restam ${count} impostores`);
     let list = $('#voteList').empty();
-    match.players.filter(p => !match.eliminated.has(p)).forEach(player => {
+    host.getMatchPlayerOrder({ onlyActive: true }).forEach(player => {
         $('<button type="button" class="btn btn-secondary btn-lg d-flex align-items-center justify-content-center gap-2">')
             .append(fillAvatar($('<span class="avatar" aria-hidden="true">'), player))
             .append($('<span class="text-break">').text(player))
             .on('click', () => confirmVote(player))
             .appendTo(list);
     });
-    $('#timer').toggle(match.remainingMs !== null);
+    $('#timer').toggle(host.getRemainingMs() !== null);
     syncTimer();
 }
 
-// o prazo é um instante absoluto: a contagem não atrasa com o app em segundo plano
+// a contagem regressiva é do Host; aqui só se atualiza o relógio da tela
+let timerDisplay = null;
+
 function startTimer() {
-    if (match.remainingMs === null) {
+    if (host.getRemainingMs() === null) {
         return;
     }
-    clearInterval(match.interval);
-    match.deadline = Date.now() + match.remainingMs;
-    match.interval = setInterval(tickTimer, 250);
+    host.startMatchTimer();
+    clearInterval(timerDisplay);
+    timerDisplay = setInterval(syncTimer, 250);
     syncTimer();
 }
 
 function stopTimer() {
-    if (!match?.interval) {
-        return;
-    }
-    clearInterval(match.interval);
-    match.interval = null;
-    match.remainingMs = Math.max(0, match.deadline - Date.now());
-}
-
-function tickTimer() {
-    match.remainingMs = Math.max(0, match.deadline - Date.now());
-    syncTimer();
-    if (match.remainingMs === 0) {
-        navigator.vibrate?.([200, 100, 200]);
-        hideModal();
-        endGame("O tempo acabou.");
-    }
+    host.stopMatchTimer();
+    clearInterval(timerDisplay);
+    timerDisplay = null;
 }
 
 function syncTimer() {
-    if (match.remainingMs === null) {
+    let remaining = host.getRemainingMs();
+    if (remaining === null) {
         return;
     }
-    let seconds = Math.ceil(match.remainingMs / 1000);
+    let seconds = Math.ceil(remaining / 1000);
     $('#timer')
         .text(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
         .toggleClass('text-danger', seconds <= 30);
 }
 
 function confirmVote(player) {
-    let voted = match;
+    let voted = host.getMatchId();
     showModal(`Eliminar <b>${$('<div>').text(player).html()}</b>?`, {
         okText: "Eliminar",
         danger: true,
@@ -875,7 +732,7 @@ function confirmVote(player) {
         onOk: () => {
             hideModal();
             // o tempo pode ter acabado com o modal aberto
-            if (match === voted && currentScreen === 'playing') {
+            if (host.getMatchId() === voted && currentScreen === 'playing') {
                 revealVerdict(player);
             }
         }
@@ -884,9 +741,8 @@ function confirmVote(player) {
 
 // suspense e depois a revelação; o tempo fica parado enquanto isso
 function revealVerdict(player) {
+    let isImpostor = host.eliminatePlayer(player) === 'impostor';
     stopTimer();
-    match.eliminated.add(player);
-    let isImpostor = match.impostors.includes(player);
     $('#verdictName').text(player);
     $('#verdictSuspense').show();
     $('#verdictResult').empty();
@@ -904,14 +760,8 @@ function revealVerdict(player) {
 }
 
 function continueMatch() {
-    if (remainingImpostors() === 0) {
-        endGame(match.impostors.length === 1 ? "O impostor foi descoberto." : "Todos os impostores foram descobertos.");
-        return;
-    }
-    // impostores em número igual ou maior que o de civis restantes
-    let civils = match.players.filter(p => !match.eliminated.has(p) && !match.impostors.includes(p)).length;
-    if (remainingImpostors() >= civils) {
-        endGame("Os civis já não são maioria.");
+    if (host.getMatchStatus().over) {
+        endGame();
         return;
     }
     renderPlaying();
@@ -919,28 +769,24 @@ function continueMatch() {
     startTimer();
 }
 
-function endGame(reason) {
+function endReasonText(reason, single) {
+    return {
+        timeUp: "O tempo acabou.",
+        impostorsFound: single ? "O impostor foi descoberto." : "Todos os impostores foram descobertos.",
+        civilsNotMajority: "Os civis já não são maioria.",
+    }[reason];
+}
+
+function endGame() {
     stopTimer();
-    let civilsWin = remainingImpostors() === 0;
-    $('#endTitle').text(civilsWin ? 'Os civis venceram!' : match.impostors.length === 1 ? 'O impostor venceu!' : 'Os impostores venceram!');
-    $('#endReason').text(reason);
-    $('#endImpostorsLabel').text(match.impostors.length === 1 ? 'O impostor era' : 'Os impostores eram');
-    $('#endImpostors').text(match.impostors.join(', '));
-    $('#endWord').text(match.word);
+    let result = host.getMatchResult();
+    let single = result.impostors.length === 1;
+    $('#endTitle').text(result.winner === 'civils' ? 'Os civis venceram!' : single ? 'O impostor venceu!' : 'Os impostores venceram!');
+    $('#endReason').text(endReasonText(result.reason, single));
+    $('#endImpostorsLabel').text(single ? 'O impostor era' : 'Os impostores eram');
+    $('#endImpostors').text(result.impostors.join(', '));
+    $('#endWord').text(result.word);
     showScreen('end');
-}
-
-function draw(items) {
-    let index = Math.floor(Math.random() * items.length);
-    return items.splice(index, 1)[0];
-}
-
-function drawMany(items, count) {
-    let draws = [];
-    for (let i = 0; i < count; i++) {
-        draws.push(draw(items));
-    }
-    return draws;
 }
 
 // Com onOk, vira modal de confirmação: ganha o botão de cancelar e o botão principal executa a ação
