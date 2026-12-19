@@ -284,6 +284,17 @@ html {
     font-size: .875rem;
     font-weight: 700;
 }
+/* QR code: o SVG já traz fundo branco e margem; sem suavização para não borrar os módulos */
+.qr-box {
+    max-width: min(100%, 20rem);
+}
+.qr-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: .5rem;
+    shape-rendering: crispEdges;
+}
 /* alvo de toque confortável em itens de lista */
 .list-group-item {
     min-height: 3.25rem;

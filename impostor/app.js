@@ -19,7 +19,6 @@ let linkData = null;
 // a página foi aberta por um link: não há "início" a que voltar
 let openedFromLink = false;
 const LINK_VERSION = 1;
-const LINK_SALT_BYTES = 6;
 const LINK_READ_LIMIT = 50;
 
 function start() {
@@ -544,45 +543,17 @@ function secretHtml(isImpostor, word, hint) {
 
 // ---- Link de revelação: cada jogador lê o próprio papel no próprio aparelho ----
 
-// Ofuscação, não criptografia: só impede de ler o conteúdo a olho nu na URL.
-// Fluxo de bytes (xorshift32) semeado pelo sal aleatório de cada link.
-function xorBytes(bytes, salt) {
-    let state = 0x811c9dc5;
-    for (const byte of salt) {
-        state = Math.imul(state ^ byte, 16777619);
-    }
-    state = state || 1;
-    return bytes.map(byte => {
-        state ^= state << 13;
-        state ^= state >>> 17;
-        state ^= state << 5;
-        return byte ^ (state & 255);
-    });
-}
-
-function toBase64Url(bytes) {
-    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function fromBase64Url(text) {
-    return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
-}
+// Codificação, decodificação e QR code ficam em ../common/share.js
 
 function buildLink() {
     let { roster, word, hint, impostors } = match;
-    let salt = crypto.getRandomValues(new Uint8Array(LINK_SALT_BYTES));
     // impostores por posição na lista, não por nome
-    let payload = [LINK_VERSION, roster, word, hint, impostors.map(p => roster.indexOf(p))];
-    let body = xorBytes(new TextEncoder().encode(JSON.stringify(payload)), salt);
-    return `${location.href.replace(/[?#].*$/, '')}#r=${toBase64Url(new Uint8Array([...salt, ...body]))}`;
+    return Share.buildUrl([LINK_VERSION, roster, word, hint, impostors.map(p => roster.indexOf(p))]);
 }
 
 // A URL é dado não confiável: valida tudo e lança erro se algo estiver fora do formato
-function parseLink(token) {
-    let bytes = fromBase64Url(token);
-    let salt = bytes.slice(0, LINK_SALT_BYTES);
-    let json = new TextDecoder('utf-8', { fatal: true }).decode(xorBytes(bytes.slice(LINK_SALT_BYTES), salt));
-    let [version, players, word, hint, impostors] = JSON.parse(json);
+function parseLink({ id, payload }) {
+    let [version, players, word, hint, impostors] = payload;
     let valid = version === LINK_VERSION
         && Array.isArray(players) && players.length > 0 && players.every(p => typeof p === 'string')
         && typeof word === 'string' && typeof hint === 'string'
@@ -590,7 +561,7 @@ function parseLink(token) {
     if (!valid) {
         throw new Error('Link fora do formato');
     }
-    return { id: toBase64Url(salt), players, word, hint, impostors };
+    return { id, players, word, hint, impostors };
 }
 
 // ids dos links já lidos neste aparelho: impede reabrir o mesmo link depois da leitura
@@ -603,15 +574,14 @@ function readLinks() {
 }
 
 function openLinkFromUrl() {
-    let token = new URLSearchParams(location.hash.slice(1)).get('r');
-    if (token === null) {
-        return;
-    }
-    // tira os dados da URL: a partir daqui só existem na memória desta página
-    history.replaceState(history.state, '', location.pathname + location.search);
     let data;
     try {
-        data = parseLink(token);
+        // tira os dados da URL: a partir daqui só existem na memória desta página
+        let shared = Share.takeFromUrl();
+        if (shared === null) {
+            return;
+        }
+        data = parseLink(shared);
     } catch (error) {
         console.error(error);
         showModal("Link inválido ou incompleto. Peça para enviarem de novo.");
@@ -666,11 +636,27 @@ function consumeLink() {
     renderLink();
 }
 
-async function shareLink() {
+// Compartilhar: mostra o QR code do link e oferece gerar o link para enviar.
+// O QR code e o botão usam o mesmo link, gerado aqui.
+function openShare() {
     let url = buildLink();
+    let body;
+    try {
+        body = `<div class="qr-box mx-auto mb-3">${Share.qrSvg(url, { label: 'QR code com o link da partida' })}</div>`
+            + `<p class="mb-0">Cada jogador aponta a câmera do celular para o QR code e toca no próprio nome.</p>`;
+        linkShared();
+    } catch (error) {
+        console.error(error);
+        body = `<p class="mb-0">A partida é grande demais para um QR code. Gere o link e envie aos jogadores.</p>`;
+    }
+    showModal(body, { okText: "Gerar link", cancelText: "Fechar", onOk: () => shareLink(url) });
+}
+
+async function shareLink(url) {
     if (navigator.share) {
         try {
             await navigator.share({ title: 'Impostor', text: 'Abra, toque no seu nome e leia em segredo. Só dá para ler uma vez.', url });
+            hideModal();
             linkShared();
             return;
         } catch (error) {
