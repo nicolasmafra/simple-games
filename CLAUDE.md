@@ -8,6 +8,7 @@
   - `style.css`: `#revealCard`, `.role-impostor`, `.role-civil`, `.template`
   - `app.js`: reveal card `openReveal`, `showSecret`, `hideSecret`, `closeReveal`; navigation `showScreen`, `onPopState`, `SCREEN_DEPTH`; match `startMatch`, `drawMatch`, `drawWord`, `baseWords`; in-game `startPlaying`, `startTimer`, `confirmVote`, `revealVerdict`, `endGame`; packs `PACKS`, `loadPack`, `loadSelectedPacks`; persistence (`localStorage`) `save`, `load`; dialogs `showModal`, `hideModal`
 - Shared code for any game: `common/share.js` (`Share`: `encode`/`decode`, `buildUrl`, `takeFromUrl`, `qrSvg`; the link format is `#r=<token>`, keep it backward compatible) and `common/qrcode.js` (vendored qrcode-generator 1.4.4, MIT). Game-specific payload validation stays in the game (`buildLink`, `parseLink`, `openShare` in `impostor/app.js`).
+- `android/`: wrapper TWA para a Play Store (Bubblewrap). `twa-manifest.json` é a fonte; o .aab sai do workflow `.github/workflows/android-aab.yml`; detalhes em `android/README.md`. Nunca versionar keystore.
 - Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `PACKS` in `impostor/app.js`.
 - Hints are one broad, everyday association, never more specific or rarer than the word itself (e.g. `cruz` → `sofrimento`, not `madeiro`), and must not give the word away.
 - When the word is specific (e.g. a film or series title), the hint must favor ambiguity: it should fit many candidates, so the impostor is left torn between several options.
