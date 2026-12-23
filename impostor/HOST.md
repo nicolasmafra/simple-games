@@ -41,6 +41,7 @@ O jogo ainda é 100% offline, mas a lógica foi separada para que, no futuro, um
 | `addCustomWord(word, hint)` | `false` se palavra ou dica vazia |
 | `setUseCustomWords(bool)` / `getUseCustomWords()` | usa as personalizadas no sorteio |
 | `getCustomWordCount()` | guardadas, em uso ou não |
+| `drawWord()` | assíncrono. Sorteio avulso de `{ word, hint }`, sem partida (usado em `../palavra/`); compartilha `usedWords`. Erros: `PACKS_LOAD_FAILED`, `NO_WORDS` |
 
 ### Partida
 | Método | Descrição |

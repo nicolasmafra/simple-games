@@ -274,6 +274,18 @@ class Host {
         return draws;
     }
 
+    // Sorteio avulso, sem partida (jogo "palavra e dica"): devolve { word, hint }.
+    // Usa o mesmo histórico de palavras já sorteadas. Lança HostError: PACKS_LOAD_FAILED, NO_WORDS
+    async drawWord() {
+        await this.loadWordPackages();
+        if (this.#activeCustomWords().length == 0 && this.#baseWords().length == 0) {
+            throw new HostError('NO_WORDS');
+        }
+        let { word, hint } = this.#drawWord();
+        this.#save();
+        return { word, hint };
+    }
+
     // ---- Partida ----
 
     #requireMatch() {

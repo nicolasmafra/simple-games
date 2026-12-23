@@ -5,9 +5,10 @@
 - Static site, no build step. The impostor game lives in `impostor/`: `index.html` (markup), `style.css`, `host.js` (state and rules) and `app.js` (UI only; jQuery + Bootstrap from CDN).
 - Where things are in `impostor/` (`Grep` these identifiers and `Read` only that range, not the whole file):
   - `index.html`: markup only (screens `#screen_home|howto|players|rules|words|drawn|match|reveal|playing|verdict|end`, modal)
-  - `style.css`: `#revealCard`, `.role-impostor`, `.role-civil`, `.template`
+  - `style.css`: `.reveal-card` (shared with `palavra/`), `.role-impostor`, `.role-civil`, `.template`
   - `host.js`: class `Host` (+ `HostError`): all game state and rules, match timer, word drawing, packs (`Host.PACKS`, `loadWordPackage`), persistence (`#save`, `#load`). API, events and error codes are documented in `impostor/HOST.md`
   - `app.js`: reveal card `openReveal`, `showSecret`, `hideSecret`, `closeReveal`; navigation `showScreen`, `onPopState`, `SCREEN_DEPTH`; match `startMatch`, `drawMatch`, `onMatchEvent`; in-game `startPlaying`, `startTimer` (screen clock only), `confirmVote`, `revealVerdict`, `endGame`; packs UI `loadSelectedPacks`; dialogs `showModal`, `hideModal`
+- `palavra/` (`index.html`, `app.js`): draws a word and its hint, each on its own hold-to-reveal card; reuses `impostor/host.js` (`Host.drawWord`) and `impostor/style.css`.
 - Host/UI split (groundwork for a future server, offline mode must stay): game state and rules live only in `Host`; `app.js` calls its public methods and never reads or changes its state, no UI text in `host.js` (errors are `HostError` codes, mapped to text in `app.js`), and `localStorage` for game data is accessed only in `host.js`. Update `impostor/HOST.md` when the API changes.
 - Shared code for any game: `common/share.js` (`Share`: `encode`/`decode`, `buildUrl`, `takeFromUrl`, `qrSvg`; the link format is `#r=<token>`, keep it backward compatible) and `common/qrcode.js` (vendored qrcode-generator 1.4.4, MIT). Game-specific payload validation stays in the game (`buildLink`, `parseLink`, `openShare` in `impostor/app.js`).
 - Word packs: `common/words/<id>.json` (`category -> { word: hint }`), registered in `Host.PACKS` in `impostor/host.js`.

@@ -79,6 +79,9 @@
         .dots i:last-child { background: #ff5c5c; }
         .game .dots { padding: .8rem; border-radius: .75rem; background: #14121c; }
 
+        .cards { display: grid; grid-template-rows: auto auto; gap: .375rem; padding: .8rem; border-radius: .75rem; background: #14121c; }
+        .cards i { width: 2.875rem; height: 1.25rem; border-radius: .25rem; background: #a78bfa; }
+        .cards i:last-child { background: #ff5c5c; }
         #intro {
             position: fixed;
             inset: 0;
@@ -129,6 +132,13 @@
                 <small>Descubra quem não sabe a palavra</small>
             </span>
         </a>
+        <a id="palavra" class="game" href="palavra/">
+            <span class="cards" aria-hidden="true"><i></i><i></i></span>
+            <span>
+                <strong>Palavra e Dica</strong>
+                <small>Sorteie e leia só um dos dois</small>
+            </span>
+        </a>
         <footer><a href="https://github.com/nickmafra">GitHub</a></footer>
     </main>
     <button type="button" id="intro" aria-label="Pular animação" hidden>
@@ -144,6 +154,7 @@
             // o preview (raw.githack) não serve index.html a partir do diretório
             if (location.pathname.endsWith('index.html')) {
                 link.href = 'impostor/index.html';
+                document.getElementById('palavra').href = 'palavra/index.html';
             }
 
             function enter() {
