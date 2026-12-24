@@ -5,6 +5,7 @@ let secrets = null;
 
 function showSecret(card) {
     if (!secrets) {
+        $('#status').text('Toque em Sortear primeiro.');
         return;
     }
     let text = secrets[card.data('secret')];
@@ -28,20 +29,23 @@ function hideAll() {
     $('.reveal-card').each((_, card) => hideSecret($(card)));
 }
 
+function showModal(text) {
+    $('#modalText').text(text);
+    bootstrap.Modal.getOrCreateInstance('#modal').show();
+}
+
 async function draw() {
     hideAll();
     secrets = null;
     $('#draw').prop('disabled', true);
-    $('#status').text('Sorteando...');
     try {
         secrets = await host.drawWord();
-        // confirma o novo sorteio, já que os cartões não mudam de aparência
-        $('#status').text('Palavra sorteada!');
+        $('#status').text('');
         $('#draw').text('Sortear outra');
+        showModal('Palavra sorteada!');
     } catch (error) {
         console.error(error);
-        $('#status').text('Não foi possível carregar as palavras. Verifique a conexão.');
-        $('#draw').text('Tentar novamente');
+        showModal('Não foi possível carregar as palavras. Verifique a conexão.');
     }
     $('#draw').prop('disabled', false);
 }
@@ -69,4 +73,3 @@ $('#draw').on('click', draw);
 if (location.pathname.endsWith('index.html')) {
     $('#back').attr('href', '../index.html');
 }
-draw();
