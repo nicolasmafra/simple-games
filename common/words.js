@@ -12,9 +12,11 @@ class HostError extends Error {
 
 class WordBank {
     // pacotes disponíveis: cada id corresponde a words/<id>.json
-    static PACKS = { comum: "Comum", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia" };
+    static PACKS = { comum: "Comum", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia", pictionary_facil: "Pictionary fácil", pictionary_medio: "Pictionary médio", pictionary_dificil: "Pictionary difícil" };
+    // pictionary_*: traduzidos de https://github.com/wordgeneratorpictionary/pictionary-words
+    // (gerador: https://wordgeneratorpictionary.com/), licença para uso não comercial
     // desabilitados por padrão
-    static OFF_BY_DEFAULT_PACKS = ["biblia"];
+    static OFF_BY_DEFAULT_PACKS = ["biblia", "pictionary_facil", "pictionary_medio", "pictionary_dificil"];
 
     #storage;
     #packsUrl;
