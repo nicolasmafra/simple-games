@@ -1,5 +1,6 @@
 // Interface do jogo. O estado e as regras ficam em host.js (ver HOST.md): aqui só há telas, eventos e animações.
 let host;
+let packList;
 const SUSPENSE_MS = 3000;
 const DRAWN_MS = 1400;
 // mensagens dos erros de host.startMatch
@@ -22,8 +23,10 @@ function start() {
     $('#screen_words').on("submit", addWord);
     syncPlayerList();
     syncWordCounter();
-    renderPackList();
-    loadSelectedPacks();
+    packList = new PackList(host, {
+        onChange: syncSummaries,
+        onError: () => showModal("Não foi possível carregar as palavras. Verifique a conexão."),
+    });
     $('#useCustomWords').on('change', function () {
         host.setUseCustomWords(this.checked);
         syncCustomWords();
@@ -39,22 +42,7 @@ function start() {
     window.addEventListener('popstate', onPopState);
     // após um reload, o histórico pode ter sobrado de uma tela mais funda
     syncHistory();
-    $('#revealCard')
-        .on('pointerdown', function (event) {
-            event.preventDefault();
-            showSecret();
-        })
-        .on('pointerup pointercancel pointerleave', hideSecret)
-        .on('contextmenu', event => event.preventDefault())
-        .on('keydown', function (event) {
-            if (event.key === ' ' || event.key === 'Enter') {
-                event.preventDefault();
-                showSecret();
-            }
-        })
-        .on('keyup blur', hideSecret);
-    // se o app sair de foco, o segredo não pode ficar na tela
-    $(document).on('visibilitychange', hideSecret);
+    bindHoldToReveal($('#revealCard'), showSecret, hideSecret);
     // o sistema solta o wake lock quando o app sai de foco: pede de novo na volta
     $(document).on('visibilitychange', syncWakeLock);
     // na captura: startMatch desabilita o botão antes de o evento subir
@@ -96,13 +84,9 @@ async function syncWakeLock() {
     }
 }
 
-function plural(count, one, many) {
-    return `${count} ${count === 1 ? one : many}`;
-}
-
 // subtítulos dos botões
 function syncSummaries() {
-    $('#wordsSummary').text(`${plural(host.getWordPackages().length, 'pacote', 'pacotes')} · ${plural(host.countWords(), 'palavra', 'palavras')}`);
+    $('#wordsSummary').text(packList.summary());
 }
 
 // nível de cada tela: é também quantas entradas ela ocupa no histórico
@@ -159,7 +143,7 @@ function onPopState() {
 function showScreen(name) {
     syncSummaries();
     if (name === 'words') {
-        syncPackCounts();
+        packList.syncCounts();
     }
     if (name === 'rules') {
         syncStepper();
@@ -271,72 +255,6 @@ function addWord(event) {
     wordElement.val('').trigger('focus');
     hintElement.val('');
     syncWordCounter();
-}
-
-// Carrega o que falta dos pacotes marcados; devolve false se algum falhar
-async function loadSelectedPacks() {
-    try {
-        await host.loadWordPackages();
-        syncSummaries();
-        return true;
-    } catch (error) {
-        console.error(error);
-        showModal("Não foi possível carregar as palavras. Verifique a conexão.");
-        return false;
-    }
-}
-
-function setSelectedPacks(ids) {
-    host.setWordPackages(ids);
-    Object.keys(Host.PACKS).forEach(id => $(`#pack_${id}`).prop('checked', ids.includes(id)));
-    syncToggleAll();
-    loadSelectedPacks();
-}
-
-function allPacksSelected() {
-    return host.getWordPackages().length === Object.keys(Host.PACKS).length;
-}
-
-function syncToggleAll() {
-    $('#toggleAllPacks').text(allPacksSelected() ? 'Desmarcar todos' : 'Marcar todos');
-}
-
-function toggleAllPacks() {
-    setSelectedPacks(allPacksSelected() ? [] : Object.keys(Host.PACKS));
-}
-
-// contagem de palavras de cada pacote; se o pacote não carregar, fica em branco
-function syncPackCounts() {
-    Object.keys(Host.PACKS).forEach(async id => {
-        try {
-            await host.loadWordPackage(id);
-        } catch (error) {
-            console.error(error);
-            return;
-        }
-        $(`#count_${id}`).text(plural(host.getPackWordCount(id), 'palavra', 'palavras'));
-        syncSummaries();
-    });
-}
-
-function renderPackList() {
-    Object.entries(Host.PACKS).forEach(([id, name]) => {
-        let checkbox = $('<input type="checkbox" role="switch" class="form-check-input m-0">')
-            .attr('id', `pack_${id}`)
-            .prop('checked', host.getWordPackages().includes(id))
-            .on('change', function () {
-                let others = host.getWordPackages().filter(p => p !== id);
-                setSelectedPacks(this.checked ? [...others, id] : others);
-            });
-        let text = $('<span class="flex-grow-1">').text(name)
-            .append($('<small class="d-block text-body-secondary">').attr('id', `count_${id}`));
-        let toggle = $('<span class="form-check form-switch m-0 p-0">').append(checkbox);
-        // o label envolve tudo: a linha inteira é o alvo de toque
-        $('<label class="list-group-item d-flex align-items-center gap-3 py-3">')
-            .append(text, toggle)
-            .appendTo('#packList');
-    });
-    syncToggleAll();
 }
 
 function syncCustomWords() {

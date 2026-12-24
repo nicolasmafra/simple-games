@@ -32,16 +32,18 @@ O jogo ainda é 100% offline, mas a lógica foi separada para que, no futuro, um
 | `setMatchDuration(min)` / `getMatchDuration()` | 1 a `Host.MAX_MATCH_MINUTES`; devolve o valor aplicado |
 
 ### Palavras
+Herdadas de `WordBank` (`../common/words.js`), que também guarda `words` e `usedWords` e define `HostError`.
+
 | Método | Descrição |
 | --- | --- |
-| `setWordPackages(ids)` / `getWordPackages()` | pacotes marcados (`Host.PACKS`); `UNKNOWN_PACK` se id inválido |
+| `setWordPackages(ids)` / `getWordPackages()` | pacotes marcados (`WordBank.PACKS`); `UNKNOWN_PACK` se id inválido |
 | `loadWordPackage(id)` / `loadWordPackages(ids?)` | assíncronos; `PACKS_LOAD_FAILED` se falhar |
 | `getPackWordCount(id)` | `null` se ainda não carregado |
 | `countWords()` | palavras distintas dos pacotes marcados carregados + personalizadas em uso |
 | `addCustomWord(word, hint)` | `false` se palavra ou dica vazia |
 | `setUseCustomWords(bool)` / `getUseCustomWords()` | usa as personalizadas no sorteio |
 | `getCustomWordCount()` | guardadas, em uso ou não |
-| `drawWord()` | assíncrono. Sorteio avulso de `{ word, hint }`, sem partida (usado em `../palavra/`); compartilha `usedWords`. Erros: `PACKS_LOAD_FAILED`, `NO_WORDS` |
+| `drawWord()` | assíncrono. Sorteia `{ word, hint }` sem partida e grava em `usedWords`. Erros: `PACKS_LOAD_FAILED`, `NO_WORDS` |
 
 ### Partida
 | Método | Descrição |

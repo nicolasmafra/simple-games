@@ -6,9 +6,10 @@
         <meta name="theme-color" content="#14121c" />
 
         <title>Palavra e Dica</title>
+        <script src="../common/theme.js"></script>
         <link rel="icon" href="../impostor/icons/icon.svg" type="image/svg+xml">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-        <link href="../impostor/style.css" rel="stylesheet">
+        <link href="../common/style.css" rel="stylesheet">
         <style>
             /* dois cartões dividem a altura */
             .reveal-card { min-height: 30dvh; }
@@ -16,6 +17,7 @@
     </head>
     <body>
         <main>
+            <div id="screen_draw" class="screen">
             <div class="d-flex flex-column gap-3 screen-fill">
                 <a id="back" class="btn btn-outline-secondary w-100" href="../">&larr; Voltar</a>
                     <button type="button" class="reveal-card d-none btn btn-lg w-100 flex-grow-1 position-relative" data-secret="hint">
@@ -30,7 +32,17 @@
                             <span class="reveal-secret w-100 text-break" style="display:none"></span>
                         </span>
                     </button>
-                <button type="button" id="draw" class="btn btn-primary btn-lg w-100 mt-auto">Sortear</button>
+                <button type="button" id="openWords" class="btn btn-secondary btn-lg w-100 mt-auto">Palavras<small id="wordsSummary" class="d-block fs-6 opacity-75"></small></button>
+                <button type="button" id="draw" class="btn btn-primary btn-lg w-100">Sortear</button>
+            </div>
+            </div>
+            <div id="screen_words" class="screen" style="display:none">
+                <button type="button" id="closeWords" class="btn btn-outline-secondary w-100 mb-3">&larr; Voltar</button>
+                <fieldset class="mb-3">
+                    <legend class="fs-6">Pacotes de palavras:</legend>
+                    <button type="button" id="toggleAllPacks" class="btn btn-outline-secondary w-100 mb-2"></button>
+                    <div id="packList" class="list-group"></div>
+                </fieldset>
             </div>
         </main>
         <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="modalText" aria-hidden="true">
@@ -46,7 +58,9 @@
 
         <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js" integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8=" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-        <script src="../impostor/host.js"></script>
+        <script src="../common/words.js"></script>
+        <script src="../common/reveal.js"></script>
+        <script src="../common/packs.js"></script>
         <script src="app.js"></script>
         <script async data-id="101440046" src="//static.getclicky.com/js"></script>
     </body>

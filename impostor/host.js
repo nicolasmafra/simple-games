@@ -1,47 +1,27 @@
 // Host: estado e regras do jogo Impostor.
 // Tudo o que está aqui poderia, no futuro, rodar em um servidor. A interface (app.js) só chama os
 // métodos públicos e reage a retornos, erros (HostError) e eventos; nunca lê nem altera o estado
-// diretamente. O localStorage também fica encapsulado aqui. Ver HOST.md.
+// diretamente. O localStorage também fica encapsulado aqui. As palavras vêm de WordBank
+// (../common/words.js). Ver HOST.md.
 
-// code: identificador estável; a interface decide o texto da mensagem
-class HostError extends Error {
-    constructor(code, message, options) {
-        super(message ?? code, options);
-        this.name = 'HostError';
-        this.code = code;
-    }
-}
-
-class Host {
-    // pacotes disponíveis: cada id corresponde a ../common/words/<id>.json
-    static PACKS = { comum: "Comum", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia" };
-    // desabilitados por padrão
-    static OFF_BY_DEFAULT_PACKS = ["biblia"];
+class Host extends WordBank {
     static MIN_PLAYERS = 3;
     static MAX_MATCH_MINUTES = 60;
 
     #storage;
-    #packsUrl;
     // configuração (as quatro primeiras são salvas)
     #players = [];
     #impostorCount = 1;
     #timerEnabled = false;
     #matchMinutes = 5;
-    // a seleção de pacotes e o uso das palavras personalizadas não são salvos: F5 volta ao padrão
-    #selectedPacks = Object.keys(Host.PACKS).filter(id => !Host.OFF_BY_DEFAULT_PACKS.includes(id));
-    #useCustomWords = false;
-    // palavras personalizadas ({ word, hint }) e palavras dos pacotes já sorteadas
-    #customWords = [];
-    #usedWords = [];
-    #loadedPacks = {};
     // partida atual; null fora dela
     #match = null;
     #matchSeq = 0;
 
-    // storage: qualquer objeto com getItem/setItem/removeItem; packsUrl: onde ficam os <id>.json
-    constructor({ storage = globalThis.localStorage, packsUrl = '../common/words/' } = {}) {
+    // parâmetros: ver WordBank (../common/words.js)
+    constructor({ storage = globalThis.localStorage, packsUrl } = {}) {
+        super({ storage, packsUrl });
         this.#storage = storage;
-        this.#packsUrl = packsUrl;
         this.#load();
     }
 
@@ -49,30 +29,18 @@ class Host {
 
     #save() {
         let storage = this.#storage;
-        storage.setItem("words", JSON.stringify(this.#customWords));
         storage.setItem("impostorCount", String(this.#impostorCount));
         storage.setItem("players", JSON.stringify(this.#players));
-        storage.setItem("usedWords", JSON.stringify(this.#usedWords));
         storage.setItem("timerEnabled", JSON.stringify(this.#timerEnabled));
         storage.setItem("timerMinutes", JSON.stringify(this.#matchMinutes));
     }
 
     #load() {
         let storage = this.#storage;
-        let savedWords = storage.getItem("words");
-        if (savedWords) {
-            // palavras salvas antes das dicas são strings: ficam sem dica
-            this.#customWords = JSON.parse(savedWords)
-                .map(w => typeof w === 'string' ? { word: w, hint: '' } : w);
-        }
         let impostorCount = parseInt(storage.getItem("impostorCount"));
         if (impostorCount >= 1) {
             this.#impostorCount = impostorCount;
         }
-        // chaves antigas: a seleção deixou de ser salva
-        storage.removeItem("selectedPacks");
-        storage.removeItem("useCustomWords");
-        this.#usedWords = JSON.parse(storage.getItem("usedWords")) || [];
         this.#timerEnabled = JSON.parse(storage.getItem("timerEnabled")) ?? false;
         this.#matchMinutes = JSON.parse(storage.getItem("timerMinutes")) || 5;
         let savedPlayers = storage.getItem("players");
@@ -151,139 +119,12 @@ class Host {
         return this.#matchMinutes;
     }
 
-    // ---- Palavras ----
-
-    getWordPackages() {
-        return [...this.#selectedPacks];
-    }
-
-    setWordPackages(ids) {
-        if (!ids.every(id => id in Host.PACKS)) {
-            throw new HostError('UNKNOWN_PACK');
-        }
-        this.#selectedPacks = [...new Set(ids)];
-    }
-
-    // Carrega um pacote (uma vez só). Lança HostError PACKS_LOAD_FAILED se falhar
-    async loadWordPackage(id) {
-        if (!(id in Host.PACKS)) {
-            throw new HostError('UNKNOWN_PACK');
-        }
-        if (this.#loadedPacks[id]) {
-            return;
-        }
-        try {
-            let response = await fetch(`${this.#packsUrl}${id}.json`);
-            if (!response.ok) {
-                throw new Error(`Pacote ${id}: HTTP ${response.status}`);
-            }
-            this.#loadedPacks[id] = await response.json();
-        } catch (error) {
-            throw new HostError('PACKS_LOAD_FAILED', error.message, { cause: error });
-        }
-    }
-
-    // Carrega o que falta dos pacotes informados (padrão: os marcados)
-    async loadWordPackages(ids = this.#selectedPacks) {
-        await Promise.all(ids.map(id => this.loadWordPackage(id)));
-    }
-
-    // Palavras distintas do pacote; null se ainda não foi carregado
-    getPackWordCount(id) {
-        let pack = this.#loadedPacks[id];
-        return pack ? new Set(Object.values(pack).flatMap(list => Object.keys(list))).size : null;
-    }
-
-    // Palavras distintas dos pacotes marcados (já carregados) e das personalizadas em uso
-    countWords() {
-        let all = new Set(this.#activeCustomWords().map(e => e.word));
-        this.#selectedPacks
-            .filter(id => this.#loadedPacks[id])
-            .forEach(id => Object.values(this.#loadedPacks[id]).forEach(list => Object.keys(list).forEach(w => all.add(w))));
-        return all.size;
-    }
-
-    getUseCustomWords() {
-        return this.#useCustomWords;
-    }
-
-    setUseCustomWords(use) {
-        this.#useCustomWords = Boolean(use);
-    }
-
-    // Quantidade de palavras personalizadas guardadas (em uso ou não)
-    getCustomWordCount() {
-        return this.#customWords.length;
-    }
-
-    // Devolve false se a palavra ou a dica for vazia
-    addCustomWord(word, hint) {
-        word = word?.trim();
-        hint = hint?.trim();
-        if (!word || !hint) {
-            return false;
-        }
-        this.#customWords.push({ word, hint });
-        this.#save();
-        return true;
-    }
-
-    #activeCustomWords() {
-        return this.#useCustomWords ? this.#customWords : [];
-    }
-
-    // Palavras ({ word, hint }) dos pacotes marcados, sem repetir até esgotar o conjunto
-    #baseWords() {
-        let lists = this.#selectedPacks
-            .filter(id => this.#loadedPacks[id])
-            .flatMap(id => Object.values(this.#loadedPacks[id]));
-        // o Map elimina palavras repetidas entre listas
-        let selected = [...new Map(lists.flatMap(list => Object.entries(list)))]
-            .map(([word, hint]) => ({ word, hint }));
-        let unused = selected.filter(e => !this.#usedWords.includes(e.word));
-        if (unused.length == 0) {
-            this.#usedWords = this.#usedWords.filter(w => !selected.some(e => e.word === w));
-            return selected;
-        }
-        return unused;
-    }
-
-    // Uma palavra personalizada sorteada some da lista; uma de pacote entra em usedWords
-    #drawWord() {
-        let custom = this.#activeCustomWords();
-        let base = this.#baseWords().filter(e => !custom.some(c => c.word === e.word));
-        let entry = Host.#draw([...custom, ...base]);
-        let index = custom.indexOf(entry);
-        if (index >= 0) {
-            this.#customWords.splice(index, 1);
-        }
-        this.#usedWords.push(entry.word);
-        return entry;
-    }
-
-    static #draw(items) {
-        let index = Math.floor(Math.random() * items.length);
-        return items.splice(index, 1)[0];
-    }
-
     static #drawMany(items, count) {
         let draws = [];
         for (let i = 0; i < count; i++) {
-            draws.push(Host.#draw(items));
+            draws.push(WordBank.draw(items));
         }
         return draws;
-    }
-
-    // Sorteio avulso, sem partida (jogo "palavra e dica"): devolve { word, hint }.
-    // Usa o mesmo histórico de palavras já sorteadas. Lança HostError: PACKS_LOAD_FAILED, NO_WORDS
-    async drawWord() {
-        await this.loadWordPackages();
-        if (this.#activeCustomWords().length == 0 && this.#baseWords().length == 0) {
-            throw new HostError('NO_WORDS');
-        }
-        let { word, hint } = this.#drawWord();
-        this.#save();
-        return { word, hint };
     }
 
     // ---- Partida ----
@@ -319,17 +160,13 @@ class Host {
         if (this.tooManyImpostors(impostorCount)) {
             throw new HostError('TOO_MANY_IMPOSTORS');
         }
-        await this.loadWordPackages();
-        if (this.#activeCustomWords().length == 0 && this.#baseWords().length == 0) {
-            throw new HostError('NO_WORDS');
-        }
-
         let players = this.#players;
         // debug: um jogador chamado "impostor" é sempre o único impostor
         let debugImpostor = players.find(p => p.trim().toLowerCase() === 'impostor');
         let impostors = debugImpostor ? [debugImpostor] : Host.#drawMany([...players], impostorCount);
 
-        let { word, hint } = this.#drawWord();
+        // carrega os pacotes: PACKS_LOAD_FAILED ou NO_WORDS
+        let { word, hint } = await this.drawWord();
 
         // rotação cíclica: mantém a ordem da roda, mas varia quem começa
         let offset = Math.floor(Math.random() * players.length);
