@@ -7,7 +7,8 @@
         "jaguatirica": "manchas", "albatroz": "asas", "condor": "altitude", "papagaio-do-mar": "bico",
         "baiacu": "inflar", "peixe-espada": "mar", "ouriço-do-mar": "espinho", "louva-a-deus": "oração",
         "bicho-pau": "camuflagem", "tarântula": "pelos", "mangusto": "briga", "porco-espinho": "defesa",
-        "salamandra": "fogo", "tamanduá": "língua", "emu": "corrida", "dingo": "Austrália"
+        "salamandra": "fogo", "tamanduá": "língua", "emu": "corrida", "dingo": "Austrália",
+        "camundongo": "queijo", "cegonha": "bebê"
     },
     "Comidas": {
         "croissant": "padaria", "guioza": "recheio", "risoto": "cremoso", "quesadilla": "queijo",
@@ -18,7 +19,8 @@
         "frango à parmegiana": "queijo", "enrolado de sushi": "alga", "enchilada": "pimenta", "moussaka": "berinjela",
         "goulash": "ensopado", "borsch": "beterraba", "cuscuz": "grãos", "frango tandoori": "especiarias",
         "pato de Pequim": "China", "escargot": "iguaria", "ostras": "pérola", "caviar": "luxo",
-        "alcachofra": "folhas", "aspargo": "talo", "romã": "sementes"
+        "alcachofra": "folhas", "aspargo": "talo", "romã": "sementes", "canjica": "festa",
+        "jabuticaba": "tronco", "quiabo": "baba", "rapadura": "dureza"
     },
     "Objetos": {
         "caleidoscópio": "cores", "metrônomo": "ritmo", "periscópio": "submarino", "giroscópio": "equilíbrio",
@@ -30,7 +32,8 @@
         "gaita de fole": "Escócia", "violoncelo": "orquestra", "xilofone": "teclas", "pandeiro": "samba",
         "pena de escrever": "antiguidade", "tinteiro": "escrita", "relógio cuco": "passarinho", "relógio de pêndulo": "antigo",
         "relógio de bolso": "corrente", "baú do tesouro": "pirata", "relógio de sol": "sombra", "gramofone": "disco",
-        "telégrafo": "mensagem", "luneta": "distância"
+        "telégrafo": "mensagem", "luneta": "distância", "bengala": "idoso", "cartola": "mágico",
+        "dentadura": "sorriso", "ferradura": "cavalo", "peneira": "farinha", "serrote": "corte"
     },
     "Ações": {
         "procrastinar": "adiar", "negociar": "acordo", "meditar": "calma", "improvisar": "criatividade",
@@ -54,7 +57,8 @@
         "vila italiana": "férias", "cobertura": "luxo", "tundra": "frio", "savana": "África",
         "floresta tropical": "chuva", "desfiladeiro": "abismo", "fiorde": "Noruega", "gêiser": "vapor",
         "oásis": "miragem", "atol": "coral", "laguna": "mar", "planalto": "relevo",
-        "península": "mapa", "bunker": "abrigo"
+        "península": "mapa", "bunker": "abrigo", "aldeia": "comunidade", "arquibancada": "público",
+        "convento": "religião", "estábulo": "animais", "presídio": "cela", "sótão": "poeira"
     },
     "Filmes": {
         "Interestelar": "viagem", "Parasita": "desigualdade", "Whiplash": "obsessão", "Amnésia": "memória",
@@ -78,7 +82,8 @@
         "ilusionista": "truque", "dublê": "perigo", "lenhador": "machado", "ferreiro": "metal",
         "pastor de ovelhas": "campo", "faroleiro": "solidão", "limpador de chaminés": "fuligem", "sapateiro": "couro",
         "chaveiro": "fechadura", "taxidermista": "animais", "sommelier": "vinho", "barista": "café",
-        "jóquei": "corrida", "samurai": "espada"
+        "jóquei": "corrida", "samurai": "espada", "feirante": "barraca", "locutor": "rádio",
+        "marceneiro": "móvel", "minerador": "subsolo"
     },
     "Expressões": {
         "chover canivetes": "tempestade", "o tempo voa quando a gente se diverte": "alegria", "uma vez na vida e outra na morte": "raridade", "ações falam mais que palavras": "atitude",
@@ -91,5 +96,16 @@
         "mágico tirando um coelho da cartola": "truque", "pinguim deslizando no gelo": "frio", "macaco comendo banana": "selva", "robô dançando": "tecnologia",
         "aranha tecendo a teia": "canto", "surfista pegando uma onda gigante": "coragem", "detetive procurando pistas": "mistério", "artista pintando um retrato": "quadro",
         "fazendeiro ordenhando uma vaca": "leite", "alpinista no penhasco": "altura"
+    },
+    "Transportes": {
+        "bonde": "cidade", "carroça": "cavalo", "carruagem": "realeza", "jangada": "pescador",
+        "limusine": "luxo", "teleférico": "cabo"
+    },
+    "Natureza": {
+        "cometa": "cauda", "neblina": "manhã", "orvalho": "manhã"
+    },
+    "Esportes e lazer": {
+        "equitação": "sela", "esgrima": "duelo", "handebol": "quadra", "hipismo": "cavalo",
+        "peteca": "pena", "rapel": "altura"
     }
 }

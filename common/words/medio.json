@@ -14,7 +14,8 @@
         "lagartixa": "parede", "iguana": "réptil", "naja": "flauta", "jabuti": "casco",
         "suricato": "vigia", "avestruz": "ovo", "urubu": "carniça", "gavião": "caça",
         "falcão": "velocidade", "gaivota": "praia", "martim-pescador": "rio", "touro": "rodeio",
-        "búfalo": "fazenda", "antílope": "savana"
+        "búfalo": "fazenda", "antílope": "savana", "arara": "cores", "bode": "barba",
+        "carneiro": "lã"
     },
     "Comidas": {
         "hambúrguer": "lanche", "taco": "México", "sushi": "Japão", "panqueca": "recheio",
@@ -41,7 +42,12 @@
         "sanduíche club": "camadas", "sanduíche de metro": "festa", "tacos de peixe": "litoral", "costeleta de cordeiro": "osso",
         "rosbife": "fatias", "bisteca de porco": "grelha", "costelinha": "churrasco", "churrasco": "domingo",
         "refogado": "frigideira", "salada de macarrão": "piquenique", "salada de repolho": "acompanhamento", "guacamole": "México",
-        "salsa mexicana": "molho", "tortilha": "massa", "ravióli": "recheio"
+        "salsa mexicana": "molho", "tortilha": "massa", "ravióli": "recheio", "azeitona": "caroço",
+        "açaí": "fruta", "caju": "castanha", "caldo": "inverno", "cerveja": "espuma",
+        "coxinha": "frango", "empada": "massa", "farofa": "acompanhamento", "feijoada": "sábado",
+        "goiaba": "bicho", "maionese": "pote", "mandioca": "terra", "maracujá": "calma",
+        "moqueca": "panela", "omelete": "frigideira", "paçoca": "amendoim", "pimenta": "ardência",
+        "tapioca": "café", "vinho": "taça"
     },
     "Objetos": {
         "guarda-chuva": "tempestade", "mochila": "escola", "telescópio": "estrelas", "bicicleta": "pedal",
@@ -58,7 +64,17 @@
         "ventilador": "calor", "cadeado": "segurança", "chave de fenda": "parafuso", "caixa de ferramentas": "conserto",
         "regador": "jardim", "vara de pescar": "paciência", "barraca de camping": "acampamento", "saco de dormir": "acampamento",
         "lampião": "noite", "balão de ar quente": "passeio", "lustre": "teto", "moinho de vento": "energia",
-        "rádio": "antena", "óculos de sol": "verão"
+        "rádio": "antena", "óculos de sol": "verão", "agulha": "linha", "alicate": "aperto",
+        "almofada": "sofá", "apito": "juiz", "aspirador": "poeira", "balança": "peso",
+        "berço": "bebê", "boia": "piscina", "caneca": "café", "capacete": "proteção",
+        "cortina": "janela", "despertador": "manhã", "espada": "batalha", "ferro": "roupa",
+        "fita": "laço", "frigideira": "fritura", "furadeira": "parede", "fósforo": "fogo",
+        "gaiola": "pássaro", "gravata": "terno", "guitarra": "rock", "isqueiro": "chama",
+        "jarra": "suco", "leque": "calor", "lixeira": "descarte", "luva": "mão",
+        "microfone": "voz", "máscara": "rosto", "parafuso": "fixação", "pilha": "energia",
+        "pincel": "tinta", "quadro": "moldura", "raquete": "rede", "rede": "descanso",
+        "remo": "barco", "tambor": "ritmo", "teclado": "digitação", "tomada": "energia",
+        "torneira": "pia", "vara": "pesca", "vaso": "planta", "ímã": "atração"
     },
     "Ações": {
         "fazer malabarismo": "circo", "espirrar": "alergia", "sussurrar": "segredo", "escalar": "altura",
@@ -92,7 +108,11 @@
         "lagoa": "patos", "pântano": "lama", "recife de coral": "mergulho", "parque aquático": "verão",
         "rinque de patinação": "gelo", "torre": "altura", "cemitério": "silêncio", "catedral": "fé",
         "anfiteatro": "plateia", "naufrágio": "fundo do mar", "labirinto": "saída", "vinhedo": "vinho",
-        "parque de diversões": "ingresso", "rodoviária": "ônibus"
+        "parque de diversões": "ingresso", "rodoviária": "ônibus", "auditório": "palestra", "açougue": "carne",
+        "boate": "dança", "bosque": "trilha", "clínica": "consulta", "colégio": "uniforme",
+        "estação": "plataforma", "faculdade": "diploma", "lanchonete": "balcão", "lavanderia": "sabão",
+        "livraria": "estante", "metrô": "subterrâneo", "oficina": "conserto", "pizzaria": "forno",
+        "quartel": "disciplina", "shopping": "compras", "universidade": "pesquisa"
     },
     "Filmes": {
         "Titanic": "romance", "Avatar": "natureza", "A Origem": "sonho", "Gladiador": "vingança",
@@ -121,7 +141,10 @@
         "apresentador de circo": "picadeiro", "cartomante": "futuro", "tratador de zoológico": "animais", "jardineiro": "plantas",
         "zelador": "limpeza", "estilista": "moda", "âncora de telejornal": "notícia", "diretor de cinema": "filmagem",
         "assaltante de casas": "noite", "escoteiro": "acampamento", "equilibrista": "corda", "passeador de cães": "coleira",
-        "adestrador": "comando", "barman": "coquetel"
+        "adestrador": "comando", "barman": "coquetel", "agricultor": "colheita", "caçador": "presa",
+        "confeiteiro": "açúcar", "costureira": "linha", "escritor": "página", "faxineiro": "limpeza",
+        "guia": "passeio", "mergulhador": "fundo", "porteiro": "entrada", "programador": "código",
+        "segurança": "vigilância", "vigia": "madrugada"
     },
     "Expressões": {
         "piquenique na chuva": "azar", "festa surpresa": "aniversário", "cachorro correndo atrás do carteiro": "fuga", "construir um castelo de areia": "praia",
@@ -139,5 +162,27 @@
         "esconder-se atrás da árvore": "brincadeira", "procurar as chaves perdidas": "bagunça", "trombar na porta": "distração", "aperto de mãos": "acordo",
         "estender roupa": "varal", "pilotar um drone": "controle", "dar uma aula": "lousa", "subir uma escada de mão": "degraus",
         "escovar o gato": "pelos", "servir chá": "visita"
+    },
+    "Transportes": {
+        "caiaque": "rio", "caminhonete": "estrada", "canoa": "remo", "escavadeira": "obra",
+        "jipe": "lama", "lancha": "velocidade", "patinete": "calçada", "patins": "rodas",
+        "prancha": "onda", "submarino": "profundidade", "tanque": "guerra", "trator": "fazenda",
+        "trenó": "neve", "triciclo": "criança", "van": "excursão", "veleiro": "vento"
+    },
+    "Natureza": {
+        "cacto": "espinho", "coral": "mar", "furacão": "destruição", "girassol": "amarelo",
+        "oceano": "imensidão", "onda": "surfe", "planeta": "órbita", "raio": "tempestade",
+        "raiz": "origem", "relâmpago": "luz", "rocha": "solidez", "rosa": "espinho",
+        "semente": "plantio", "sombra": "frescor", "terremoto": "tremor", "tornado": "redemoinho",
+        "trovão": "barulho"
+    },
+    "Esportes e lazer": {
+        "alpinismo": "montanha", "atletismo": "pista", "baralho": "jogo", "beisebol": "taco",
+        "boxe": "luta", "capoeira": "roda", "caratê": "faixa", "carnaval": "fantasia",
+        "ciclismo": "pedal", "dominó": "peças", "escalada": "parede", "ginástica": "alongamento",
+        "golfe": "buraco", "ioga": "meditação", "judô": "luta", "maratona": "resistência",
+        "mergulho": "oxigênio", "patinação": "gelo", "pescaria": "paciência", "pingue-pongue": "mesa",
+        "quebra-cabeça": "encaixe", "queimada": "recreio", "surfe": "prancha", "tênis": "saque",
+        "vôlei": "rede", "xadrez": "estratégia"
     }
 }

@@ -12,9 +12,9 @@ class HostError extends Error {
 
 class WordBank {
     // pacotes disponíveis: cada id corresponde a words/<id>.json
-    static PACKS = { comum: "Comum", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia", facil: "Fácil", medio: "Médio", dificil: "Difícil" };
+    static PACKS = { facil: "Fácil", medio: "Médio", dificil: "Difícil", tv: "TV", lugares: "Lugares", comidas: "Comidas", profissoes: "Profissões", esportes: "Esportes", musica: "Música", personalidades: "Personalidades", games: "Games", marcas: "Marcas", biblia: "Bíblia" };
     // desabilitados por padrão
-    static OFF_BY_DEFAULT_PACKS = ["biblia", "facil", "medio", "dificil"];
+    static OFF_BY_DEFAULT_PACKS = ["biblia"];
 
     #storage;
     #packsUrl;
