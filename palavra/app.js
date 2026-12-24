@@ -5,7 +5,6 @@ let secrets = null;
 
 function showSecret(card) {
     if (!secrets) {
-        $('#status').text('Toque em Sortear primeiro.');
         return;
     }
     let text = secrets[card.data('secret')];
@@ -40,13 +39,14 @@ async function draw() {
     $('#draw').prop('disabled', true);
     try {
         secrets = await host.drawWord();
-        $('#status').text('');
         $('#draw').text('Sortear outra');
         showModal('Palavra sorteada!');
     } catch (error) {
         console.error(error);
         showModal('Não foi possível carregar as palavras. Verifique a conexão.');
     }
+    // sem sorteio não há cartões
+    $('.reveal-card').toggleClass('d-none', !secrets);
     $('#draw').prop('disabled', false);
 }
 
