@@ -1,61 +1,72 @@
 {
     "Animais": {
-        "ornitorrinco": "mistura", "axolote": "regeneração", "anta": "tromba", "capivara": "rio",
-        "dragão-de-komodo": "ilha", "peixe-boi": "calma", "orangotango": "árvore", "chinchila": "pelo",
-        "lince": "visão", "jaguatirica": "manchas", "albatroz": "asas", "condor": "altitude",
-        "papagaio-do-mar": "bico", "baiacu": "inflar", "peixe-espada": "mar", "ouriço-do-mar": "espinho",
-        "louva-a-deus": "oração", "bicho-pau": "camuflagem", "tarântula": "pelos", "mangusto": "briga",
-        "porco-espinho": "defesa", "salamandra": "fogo", "tamanduá": "língua"
+        "ornitorrinco": "mistura", "axolote": "regeneração", "pangolim": "escamas", "narval": "chifre",
+        "anta": "tromba", "porco-da-terra": "buraco", "capivara": "rio", "vombate": "toca",
+        "dragão-de-komodo": "ilha", "peixe-boi": "calma", "mandril": "colorido", "carcaju": "ferocidade",
+        "orangotango": "árvore", "chinchila": "pelo", "gibão": "galhos", "lince": "visão",
+        "jaguatirica": "manchas", "albatroz": "asas", "condor": "altitude", "papagaio-do-mar": "bico",
+        "baiacu": "inflar", "peixe-espada": "mar", "ouriço-do-mar": "espinho", "louva-a-deus": "oração",
+        "bicho-pau": "camuflagem", "tarântula": "pelos", "mangusto": "briga", "porco-espinho": "defesa",
+        "salamandra": "fogo", "tamanduá": "língua", "emu": "corrida", "dingo": "Austrália"
     },
     "Comidas": {
-        "croissant": "padaria", "risoto": "cremoso", "quesadilla": "queijo", "tiramisù": "café",
-        "lasanha": "camadas", "caçarola": "forno", "crème brûlée": "casquinha", "torta de frango": "recheio",
+        "croissant": "padaria", "guioza": "recheio", "risoto": "cremoso", "quesadilla": "queijo",
+        "falafel": "bolinho", "tiramisù": "café", "ceviche": "limão", "ratatouille": "legumes",
+        "lasanha": "camadas", "caçarola": "forno", "bruschetta": "entrada", "gaspacho": "sopa fria",
+        "crème brûlée": "casquinha", "torta do pastor": "purê", "torta de frango": "recheio", "ovos Benedict": "café da manhã",
         "peixe com fritas": "Inglaterra", "fondue de chocolate": "romance", "torta de frutas": "confeitaria", "pimentão recheado": "forno",
-        "frango à parmegiana": "queijo", "enrolado de sushi": "alga", "enchilada": "pimenta", "cuscuz": "grãos",
-        "frango tandoori": "especiarias", "escargot": "iguaria", "ostras": "pérola", "caviar": "luxo",
+        "frango à parmegiana": "queijo", "enrolado de sushi": "alga", "enchilada": "pimenta", "moussaka": "berinjela",
+        "goulash": "ensopado", "borsch": "beterraba", "cuscuz": "grãos", "frango tandoori": "especiarias",
+        "pato de Pequim": "China", "escargot": "iguaria", "ostras": "pérola", "caviar": "luxo",
         "alcachofra": "folhas", "aspargo": "talo", "romã": "sementes"
     },
     "Objetos": {
-        "caleidoscópio": "cores", "periscópio": "submarino", "ampulheta": "areia", "bússola": "direção",
-        "ábaco": "contas", "estetoscópio": "coração", "termômetro": "febre", "candelabro": "velas",
-        "tabuleiro de xadrez": "quadrados", "rede de descanso": "balanço", "ponte levadiça": "castelo", "paraquedas": "salto",
-        "bigorna": "peso", "cata-vento de telhado": "direção", "cavalete": "pintura", "harpa": "cordas",
-        "sanfona": "forró", "saxofone": "jazz", "gaita de fole": "Escócia", "violoncelo": "orquestra",
-        "xilofone": "teclas", "pandeiro": "samba", "tinteiro": "escrita", "relógio de pêndulo": "antigo",
-        "relógio de bolso": "corrente", "baú do tesouro": "pirata", "relógio de sol": "sombra", "telégrafo": "mensagem",
-        "luneta": "distância"
+        "caleidoscópio": "cores", "metrônomo": "ritmo", "periscópio": "submarino", "giroscópio": "equilíbrio",
+        "sextante": "navegação", "anemômetro": "vento", "ampulheta": "areia", "bússola": "direção",
+        "ábaco": "contas", "estetoscópio": "coração", "termômetro": "febre", "barômetro": "clima",
+        "candelabro": "velas", "tabuleiro de xadrez": "quadrados", "rede de descanso": "balanço", "ponte levadiça": "castelo",
+        "paraquedas": "salto", "bigorna": "peso", "roda de fiar": "fio", "cata-vento de telhado": "direção",
+        "cavalete": "pintura", "harpa": "cordas", "sanfona": "forró", "saxofone": "jazz",
+        "gaita de fole": "Escócia", "violoncelo": "orquestra", "xilofone": "teclas", "pandeiro": "samba",
+        "pena de escrever": "antiguidade", "tinteiro": "escrita", "relógio cuco": "passarinho", "relógio de pêndulo": "antigo",
+        "relógio de bolso": "corrente", "baú do tesouro": "pirata", "relógio de sol": "sombra", "gramofone": "disco",
+        "telégrafo": "mensagem", "luneta": "distância"
     },
     "Ações": {
         "procrastinar": "adiar", "negociar": "acordo", "meditar": "calma", "improvisar": "criatividade",
         "hesitar": "dúvida", "pedir desculpas": "erro", "sonhar acordado": "distração", "fazer várias coisas ao mesmo tempo": "pressa",
         "bisbilhotar conversa": "curiosidade", "alucinar": "delírio", "hipnotizar": "pêndulo", "fofocar": "segredo",
         "ir e voltar do trabalho": "rotina", "reciclar": "lixo", "boicotar": "protesto", "investir": "dinheiro",
-        "exagerar": "drama", "entrar em pânico": "desespero", "rolar notícias ruins sem parar": "celular", "maratonar séries": "sofá",
-        "gravar um vlog": "internet", "dar um vácuo": "sumiço", "passar fio dental": "dentes", "fazer unboxing": "pacote",
-        "levar a mão à cara": "vergonha", "apertar os olhos": "visão", "ficar inquieto": "ansiedade", "tremer": "frio",
-        "emburrar": "birra", "ensaiar": "palco", "barganhar": "preço", "pechinchar": "desconto",
-        "fazer brainstorming": "ideias", "ser voluntário": "solidariedade", "comemorar": "vitória"
+        "exagerar": "drama", "entrar em pânico": "desespero", "rolar notícias ruins sem parar": "celular", "invadir a foto": "intromissão",
+        "maratonar séries": "sofá", "fazer moonwalk": "dança", "gravar um vlog": "internet", "dar um vácuo": "sumiço",
+        "passar fio dental": "dentes", "fazer unboxing": "pacote", "levar a mão à cara": "vergonha", "apertar os olhos": "visão",
+        "ficar inquieto": "ansiedade", "tremer": "frio", "emburrar": "birra", "ensaiar": "palco",
+        "barganhar": "preço", "pechinchar": "desconto", "fazer brainstorming": "ideias", "fazer networking": "contatos",
+        "ser voluntário": "solidariedade", "comemorar": "vitória"
     },
     "Lugares": {
         "observatório": "estrelas", "mosteiro": "silêncio", "estaleiro": "navio", "pedreira": "rochas",
-        "catacumba": "subterrâneo", "arquipélago": "ilhas", "geleira": "gelo", "bazar": "comércio",
-        "fortaleza": "defesa", "pagode chinês": "templo", "mausoléu": "homenagem", "planetário": "céu",
-        "embaixada": "passaporte", "parlamento": "leis", "bolsa de valores": "ações", "armazém": "estoque",
-        "mina": "minério", "plataforma de petróleo": "alto-mar", "cripta": "igreja", "masmorra": "correntes",
-        "mansão": "riqueza", "vila italiana": "férias", "cobertura": "luxo", "tundra": "frio",
-        "savana": "África", "floresta tropical": "chuva", "desfiladeiro": "abismo", "gêiser": "vapor",
-        "oásis": "miragem", "laguna": "mar", "planalto": "relevo", "península": "mapa",
-        "bunker": "abrigo"
+        "catacumba": "subterrâneo", "aqueduto": "água", "arquipélago": "ilhas", "geleira": "gelo",
+        "bazar": "comércio", "fortaleza": "defesa", "cidadela": "muralhas", "pagode chinês": "templo",
+        "mausoléu": "homenagem", "planetário": "céu", "conservatório": "música", "embaixada": "passaporte",
+        "parlamento": "leis", "bolsa de valores": "ações", "armazém": "estoque", "mina": "minério",
+        "plataforma de petróleo": "alto-mar", "cripta": "igreja", "masmorra": "correntes", "mansão": "riqueza",
+        "vila italiana": "férias", "cobertura": "luxo", "tundra": "frio", "savana": "África",
+        "floresta tropical": "chuva", "desfiladeiro": "abismo", "fiorde": "Noruega", "gêiser": "vapor",
+        "oásis": "miragem", "atol": "coral", "laguna": "mar", "planalto": "relevo",
+        "península": "mapa", "bunker": "abrigo"
     },
     "Filmes": {
-        "Interestelar": "viagem", "Parasita": "desigualdade", "A Chegada": "comunicação", "Dunkirk": "guerra",
-        "Gravidade": "solidão", "Coringa": "loucura", "Oppenheimer": "ciência", "Barbie": "boneca",
-        "Duna": "deserto", "O Grande Truque": "rivalidade", "Pulp Fiction": "crime", "Cidadão Kane": "poder",
-        "Psicose": "suspense", "Um Corpo que Cai": "obsessão", "Blade Runner": "futuro", "O Show de Truman": "vigilância",
+        "Interestelar": "viagem", "Parasita": "desigualdade", "Whiplash": "obsessão", "Amnésia": "memória",
+        "A Chegada": "comunicação", "Dunkirk": "guerra", "Amadeus": "música", "Gravidade": "solidão",
+        "Coringa": "loucura", "Oppenheimer": "ciência", "Barbie": "boneca", "Duna": "deserto",
+        "O Grande Truque": "rivalidade", "Pulp Fiction": "crime", "Cidadão Kane": "poder", "Psicose": "suspense",
+        "Um Corpo que Cai": "obsessão", "Blade Runner": "futuro", "O Show de Truman": "vigilância", "Birdman": "fama",
         "Moonlight": "identidade", "Roma": "família", "O Fabuloso Destino de Amélie Poulain": "romance", "A Viagem de Chihiro": "fantasia",
         "Princesa Mononoke": "natureza", "Akira": "futuro", "As Aventuras de Pi": "sobrevivência", "Quem Quer Ser um Milionário?": "sorte",
-        "O Grande Gatsby": "riqueza", "Mulher-Maravilha": "herói", "O Labirinto do Fauno": "fantasia", "Casablanca": "romance",
-        "Brilho Eterno de uma Mente sem Lembranças": "memória", "Clube da Luta": "rebeldia", "Ilha do Medo": "suspense"
+        "O Grande Gatsby": "riqueza", "Mulher-Maravilha": "herói", "Rashomon": "verdade", "O Labirinto do Fauno": "fantasia",
+        "Casablanca": "romance", "Chinatown": "mistério", "Brilho Eterno de uma Mente sem Lembranças": "memória", "Clube da Luta": "rebeldia",
+        "Ilha do Medo": "suspense"
     },
     "Pessoas": {
         "arqueólogo": "escavação", "diplomata": "acordo", "filósofo": "pensamento", "astrônomo": "estrelas",
@@ -65,18 +76,20 @@
         "leiloeiro": "lance", "embaixador": "país", "filantropo": "doação", "empreendedor": "negócio",
         "matemático": "números", "historiador": "passado", "titereiro": "bonecos", "ventríloquo": "boneco",
         "ilusionista": "truque", "dublê": "perigo", "lenhador": "machado", "ferreiro": "metal",
-        "pastor de ovelhas": "campo", "sapateiro": "couro", "chaveiro": "fechadura", "sommelier": "vinho",
-        "barista": "café", "jóquei": "corrida", "samurai": "espada"
+        "pastor de ovelhas": "campo", "faroleiro": "solidão", "limpador de chaminés": "fuligem", "sapateiro": "couro",
+        "chaveiro": "fechadura", "taxidermista": "animais", "sommelier": "vinho", "barista": "café",
+        "jóquei": "corrida", "samurai": "espada"
     },
     "Expressões": {
         "chover canivetes": "tempestade", "o tempo voa quando a gente se diverte": "alegria", "uma vez na vida e outra na morte": "raridade", "ações falam mais que palavras": "atitude",
         "quebrar o gelo": "conversa", "dar com a língua nos dentes": "segredo", "dar um passo maior que a perna": "exagero", "fazer rodeios": "enrolação",
-        "mamão com açúcar": "facilidade", "cair na cama": "cansaço", "elefante na sala": "incômodo", "frio na barriga": "nervosismo",
-        "segurar a onda": "paciência", "amarelar": "medo", "soltar o segredo": "revelação", "chorar pelo leite derramado": "arrependimento",
-        "astronauta andando na lua": "espaço", "mago lançando um feitiço": "magia", "pirata cavando um tesouro": "ilha", "cavaleiro lutando contra um dragão": "coragem",
-        "sereia penteando o cabelo": "mar", "dinossauro perseguindo um carro": "fuga", "cientista misturando produtos químicos": "laboratório", "palhaço fazendo malabarismo": "circo",
-        "chef virando uma panqueca": "cozinha", "bombeiro resgatando um gato": "árvore", "mágico tirando um coelho da cartola": "truque", "pinguim deslizando no gelo": "frio",
-        "macaco comendo banana": "selva", "robô dançando": "tecnologia", "aranha tecendo a teia": "canto", "surfista pegando uma onda gigante": "coragem",
-        "detetive procurando pistas": "mistério", "artista pintando um retrato": "quadro", "fazendeiro ordenhando uma vaca": "leite", "alpinista no penhasco": "altura"
+        "mamão com açúcar": "facilidade", "estar meio adoentado": "mal-estar", "cair na cama": "cansaço", "elefante na sala": "incômodo",
+        "frio na barriga": "nervosismo", "procurar no lugar errado": "engano", "segurar a onda": "paciência", "amarelar": "medo",
+        "soltar o segredo": "revelação", "chorar pelo leite derramado": "arrependimento", "astronauta andando na lua": "espaço", "mago lançando um feitiço": "magia",
+        "pirata cavando um tesouro": "ilha", "cavaleiro lutando contra um dragão": "coragem", "sereia penteando o cabelo": "mar", "dinossauro perseguindo um carro": "fuga",
+        "cientista misturando produtos químicos": "laboratório", "palhaço fazendo malabarismo": "circo", "chef virando uma panqueca": "cozinha", "bombeiro resgatando um gato": "árvore",
+        "mágico tirando um coelho da cartola": "truque", "pinguim deslizando no gelo": "frio", "macaco comendo banana": "selva", "robô dançando": "tecnologia",
+        "aranha tecendo a teia": "canto", "surfista pegando uma onda gigante": "coragem", "detetive procurando pistas": "mistério", "artista pintando um retrato": "quadro",
+        "fazendeiro ordenhando uma vaca": "leite", "alpinista no penhasco": "altura"
     }
 }
