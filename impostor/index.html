@@ -9,22 +9,10 @@
         <link rel="manifest" href="manifest.webmanifest">
         <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="icons/icon-180.png">
-        <!-- no <head> para não piscar o tema claro; escuro salvo preferência explícita por claro -->
-        <script>
-            (function () {
-                var light = window.matchMedia('(prefers-color-scheme: light)');
-                function apply() {
-                    document.documentElement.setAttribute('data-bs-theme', light.matches ? 'light' : 'dark');
-                    // mesmas cores de --bs-body-bg em style.css
-                    document.querySelector('meta[name="theme-color"]').content = light.matches ? '#faf8f5' : '#14121c';
-                }
-                apply();
-                light.addEventListener('change', apply);
-            })();
-        </script>
+        <script src="../common/theme.js"></script>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-        <link href="style.css" rel="stylesheet">
+        <link href="../common/style.css" rel="stylesheet">
     </head>
     <body onload="start()">
         <main>
@@ -125,7 +113,7 @@
                     <button type="button" class="btn btn-outline-secondary w-100 mb-3" onclick="showScreen('rules')">&larr; Voltar</button>
                     <fieldset class="mb-3">
                         <legend class="fs-6">Pacotes de palavras:</legend>
-                        <button type="button" id="toggleAllPacks" class="btn btn-outline-secondary w-100 mb-2" onclick="toggleAllPacks()"></button>
+                        <button type="button" id="toggleAllPacks" class="btn btn-outline-secondary w-100 mb-2"></button>
                         <div id="packList" class="list-group"></div>
                     </fieldset>
                     <div class="list-group mb-3">
@@ -155,11 +143,11 @@
                 <!-- d-flex usa !important: fica num filho para não anular o hide() do .screen -->
                 <div class="d-flex flex-column gap-3 screen-fill">
                     <h1 id="revealPlayer" class="fs-3 text-center text-break m-0"></h1>
-                    <button type="button" id="revealCard" class="btn btn-lg w-100 flex-grow-1 position-relative">
+                    <button type="button" id="revealCard" class="reveal-card btn btn-lg w-100 flex-grow-1 position-relative">
                         <!-- só a face gira: a área de toque do botão fica parada -->
-                        <span id="revealFace" class="position-absolute top-0 bottom-0 start-0 end-0 d-flex flex-column align-items-center justify-content-center rounded px-3 py-5">
+                        <span id="revealFace" class="reveal-face position-absolute top-0 bottom-0 start-0 end-0 d-flex flex-column align-items-center justify-content-center rounded px-3 py-5">
                             <span id="revealPrompt">Segure para ver<br /><small>Solte para esconder</small></span>
-                            <span id="revealSecret" class="w-100 text-break" style="display:none"></span>
+                            <span id="revealSecret" class="reveal-secret w-100 text-break" style="display:none"></span>
                         </span>
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-lg w-100" onclick="closeReveal()">Pronto</button>
@@ -260,6 +248,9 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
         <script src="../common/qrcode.js"></script>
         <script src="../common/share.js"></script>
+        <script src="../common/words.js"></script>
+        <script src="../common/reveal.js"></script>
+        <script src="../common/packs.js"></script>
         <script src="host.js"></script>
         <script src="app.js"></script>
         <script async data-id="101440046" src="//static.getclicky.com/js"></script>

@@ -204,7 +204,7 @@ html {
     }
 }
 /* cartão de revelação: segurar para ver, sem seleção de texto nem menu de contexto */
-#revealCard {
+.reveal-card {
     /* fundo sempre preto (em todos os estados do botão): a cor do cartão não revela o papel */
     --bs-btn-color: #fff;
     --bs-btn-bg: transparent;
@@ -222,11 +222,11 @@ html {
     -webkit-touch-callout: none;
     touch-action: none;
 }
-#revealFace {
+.reveal-face {
     background: #000;
 }
 /* flip 3D ao revelar; ao soltar, a palavra some na hora */
-#revealCard.revealed #revealFace {
+.reveal-card.revealed .reveal-face {
     animation: flip-in .2s ease-out;
 }
 @keyframes flip-in {
@@ -234,7 +234,7 @@ html {
     to { transform: perspective(800px) rotateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-    #revealCard.revealed #revealFace {
+    .reveal-card.revealed .reveal-face {
         animation: none;
     }
 }
@@ -252,7 +252,7 @@ html {
     letter-spacing: -.03em;
 }
 /* palavra secreta: ocupa a largura do cartão sem partir no meio */
-#revealSecret {
+.reveal-secret {
     container-type: inline-size;
 }
 .secret-word {
